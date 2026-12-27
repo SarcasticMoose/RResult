@@ -17,6 +17,8 @@
 
     <ItemGroup>
       <ProjectReference Include="..\RResult.Extensions.Functional\RResult.Extensions.Functional.csproj" />
+      <!-- Run the RR0001 analyzer on the tests too, the same way package consumers get it. -->
+      <ProjectReference Include="..\RResult.Analyzers\RResult.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
 
 </Project>
