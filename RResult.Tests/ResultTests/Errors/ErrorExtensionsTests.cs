@@ -5,20 +5,20 @@ namespace RResult.Tests.ResultTests.Errors;
 
 public class ErrorExtensionsTests
 {
-    [Fact]
-    public void ToReadableString_SimpleError_ShouldContainMessage()
+    [Test]
+    public async Task ToReadableString_SimpleError_ShouldContainMessage()
     {
         var error = new TestSimpleBaseError("Simple error");
 
         string result = error.ToReadableString();
 
-        Assert.Contains("\"Message\": \"Simple error\"", result);
-        Assert.Contains("\"Arguments\": {}", result);
-        Assert.Contains("\"Errors\": []", result);
+        await Assert.That(result).Contains("\"Message\": \"Simple error\"");
+        await Assert.That(result).Contains("\"Arguments\": {}");
+        await Assert.That(result).Contains("\"Errors\": []");
     }
 
-    [Fact]
-    public void ToReadableString_ErrorWithArgs_ShouldContainArguments()
+    [Test]
+    public async Task ToReadableString_ErrorWithArgs_ShouldContainArguments()
     {
         var error = new TestFullBaseError(
              args: new Dictionary<string, object> { ["TestArg"] = true },
@@ -27,13 +27,13 @@ public class ErrorExtensionsTests
 
         string result = error.ToReadableString();
 
-        Assert.Contains("\"Message\": \"Full test error\"", result);
-        Assert.Contains("\"TestArg\": true", result); 
-        Assert.Contains("\"Errors\": []", result);
+        await Assert.That(result).Contains("\"Message\": \"Full test error\"");
+        await Assert.That(result).Contains("\"TestArg\": true"); 
+        await Assert.That(result).Contains("\"Errors\": []");
     }
 
-    [Fact]
-    public void ToReadableString_ErrorWithNested_ShouldContainNestedMessages()
+    [Test]
+    public async Task ToReadableString_ErrorWithNested_ShouldContainNestedMessages()
     {
         var nested1 = new TestSimpleBaseError("Nested 1");
         var nested2 = new TestSimpleBaseError("Nested 2");
@@ -41,13 +41,13 @@ public class ErrorExtensionsTests
 
         string result = error.ToReadableString();
 
-        Assert.Contains("\"Message\": \"Error with nested errors\"", result);
-        Assert.Contains("\"Message\": \"Nested 1\"", result);
-        Assert.Contains("\"Message\": \"Nested 2\"", result);
+        await Assert.That(result).Contains("\"Message\": \"Error with nested errors\"");
+        await Assert.That(result).Contains("\"Message\": \"Nested 1\"");
+        await Assert.That(result).Contains("\"Message\": \"Nested 2\"");
     }
 
-    [Fact]
-    public void ToReadableString_FullError_ShouldContainEverything()
+    [Test]
+    public async Task ToReadableString_FullError_ShouldContainEverything()
     {
         var nested = new TestSimpleBaseError("Nested error");
         var error = new TestFullBaseError(
@@ -57,19 +57,19 @@ public class ErrorExtensionsTests
 
         string result = error.ToReadableString();
 
-        Assert.Contains("\"Message\": \"Full test error\"", result);
-        Assert.Contains("\"TestArg\": true", result);
-        Assert.Contains("\"Errors\": [", result);
-        Assert.Contains("\"Message\": \"Nested error\"", result);
+        await Assert.That(result).Contains("\"Message\": \"Full test error\"");
+        await Assert.That(result).Contains("\"TestArg\": true");
+        await Assert.That(result).Contains("\"Errors\": [");
+        await Assert.That(result).Contains("\"Message\": \"Nested error\"");
     }
 
-    [Fact]
-    public void ToReadableString_NullError_ShouldReturnEmptyString()
+    [Test]
+    public async Task ToReadableString_NullError_ShouldReturnEmptyString()
     {
         IError? error = null;
 
         string result = error.ToReadableString();
-        Assert.Equal(string.Empty, result);
+        await Assert.That(result).IsEqualTo(string.Empty);
     }
 }
 

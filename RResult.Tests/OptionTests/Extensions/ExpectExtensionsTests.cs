@@ -5,24 +5,24 @@ namespace RResult.Tests.OptionTests.Extensions;
 
 public class OptionExpectTests
 {
-    [Fact]
-    public void Expect_OnSomeOption_ReturnsValue()
+    [Test]
+    public async Task Expect_OnSomeOption_ReturnsValue()
     {
         var option = Option<int>.Some(42);
         int value = option.Expect("Should not throw");
 
-        Assert.Equal(42, value);
-        Assert.True(option.IsSome);
+        await Assert.That(value).IsEqualTo(42);
+        await Assert.That(option.IsSome).IsTrue();
     }
 
-    [Fact]
-    public void Expect_OnNoneOption_ThrowsInvalidOperationException()
+    [Test]
+    public async Task Expect_OnNoneOption_ThrowsInvalidOperationException()
     {
         var option = Option<int>.None;
 
-        var ex = Assert.Throws<InvalidOperationException>(() => option.Expect("Custom error message"));
-
-        Assert.Equal("Custom error message", ex.Message);
-        Assert.True(option.IsNone);
+        await Assert.That(() => option.Expect("Custom error message"))
+            .Throws<InvalidOperationException>()
+            .WithMessage("Custom error message");
+        await Assert.That(option.IsNone).IsTrue();
     }
 }

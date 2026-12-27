@@ -7,25 +7,25 @@ public class TestBaseError(string? message = null) : BaseError(message ?? "Opera
 
 public class MatchTests
 {
-    [Fact]
-    public void Match_ShouldGetOkResult()
+    [Test]
+    public async Task Match_ShouldGetOkResult()
     {
         var result = Result<int, TestBaseError>.Ok(1);
         var returned = result.Match(
             ok => ok,
             fail => 0);
-        
-        Assert.Equal(1, returned);
+
+        await Assert.That(returned).IsEqualTo(1);
     }
-    
-    [Fact]
-    public void Match_ShouldGetFailResult()
+
+    [Test]
+    public async Task Match_ShouldGetFailResult()
     {
         var result = Result<int, TestBaseError>.Error(new TestBaseError());
         var returned = result.Match(
             ok => ok,
             fail => 0);
-        
-        Assert.Equal(0, returned);
+
+        await Assert.That(returned).IsEqualTo(0);
     }
 }

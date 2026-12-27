@@ -1,32 +1,30 @@
-using RResult.Extensions.Functional.Option;
 using RResult.Options;
 
 namespace RResult.Tests.OptionTests.Extensions;
 
 public class MatchTests
 {
-    [Fact]
-    public void Match_OnSomeOption_ReturnsSomePredicate()
+    [Test]
+    public async Task Match_OnSomeOption_ReturnsSomePredicate()
     {
         var option = Option<int>.Some(42);
         string value = option.Match(
             ok => ok.ToString(),
             () => "Nothing");
 
-        Assert.True(option.IsSome);
-        Assert.Equal("42", value);
+        await Assert.That(option.IsSome).IsTrue();
+        await Assert.That(value).IsEqualTo("42");
     }
 
-    [Fact]
-    public void Match_OnNoneOption_ReturnsNonePredicate()
+    [Test]
+    public async Task Match_OnNoneOption_ReturnsNonePredicate()
     {
         var option = Option<int>.None;
-        var value = option
-            .Match(
-                ok => ok.ToString(),
-                () => "Nothing");
+        var value = option.Match(
+            ok => ok.ToString(),
+            () => "Nothing");
 
-        Assert.True(option.IsNone);
-        Assert.Equal("Nothing", value);
+        await Assert.That(option.IsNone).IsTrue();
+        await Assert.That(value).IsEqualTo("Nothing");
     }
 }

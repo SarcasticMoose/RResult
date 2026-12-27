@@ -3,44 +3,42 @@ using RResult.Options;
 
 namespace RResult.Tests.OptionTests.Extensions;
 
+// A span cannot live across an await, so each test reads the span before asserting.
 public class AsSliceExtensionsTests
 {
-    [Fact]
-    public void AsSlice_OnNoneOption_ReturnsEmptySpan()
+    [Test]
+    public async Task AsSlice_OnNoneOption_ReturnsEmptySpan()
     {
         var option = Option<int>.None;
-        var slice = option.AsSlice();
+        var length = option.AsSlice().Length;
 
-        Assert.Equal(0, slice.Length);
+        await Assert.That(length).IsEqualTo(0);
     }
-    
-    [Fact]
-    public void AsSlice_OnSomeArrayOption_ReturnsSpanWithAllElements()
+
+    [Test]
+    public async Task AsSlice_OnSomeArrayOption_ReturnsSpanWithAllElements()
     {
-        var option = Option<int[]>.Some(new[] { 1, 2, 3, 4 });
-        var slice = option.AsSlice();
+        var option = Option<int[]>.Some([1, 2, 3, 4]);
+        var items = option.AsSlice().ToArray();
 
-        Assert.Equal(4, slice.Length);
-        Assert.Equal(new[] { 1, 2, 3, 4 }, slice.ToArray());
+        await Assert.That(items).IsSequenceEqualTo([1, 2, 3, 4]);
     }
-    
-    [Fact]
-    public void AsSlice_OnSomeSingleValueOption_ReturnsSpanWithOneElement()
+
+    [Test]
+    public async Task AsSlice_OnSomeSingleValueOption_ReturnsSpanWithOneElement()
     {
         var option = Option<int>.Some(1);
-        var slice = option.AsSlice();
+        var items = option.AsSlice().ToArray();
 
-        Assert.Equal(1, slice.Length);
-        Assert.Equal(1, slice[0]);
+        await Assert.That(items).IsSequenceEqualTo([1]);
     }
-    
-    [Fact]
-    public void AsSlice_OnSomeStringOption_ReturnsSpanOfChars()
+
+    [Test]
+    public async Task AsSlice_OnSomeStringOption_ReturnsSpanOfChars()
     {
         var option = Option<string>.Some("VALUE");
-        var slice = option.AsSlice();
+        var items = option.AsSlice().ToArray();
 
-        Assert.Equal(5, slice.Length);
-        Assert.Equal(new[] { 'V', 'A', 'L', 'U', 'E' }, slice.ToArray());
+        await Assert.That(items).IsSequenceEqualTo(['V', 'A', 'L', 'U', 'E']);
     }
 }
