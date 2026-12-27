@@ -1,58 +1,93 @@
-using RResult.Results.Errors;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using RResult.Options;
 
 namespace RResult.Results;
 
-/// <summary>
-/// Represents the result of an operation, which can either be a success or a failure.
-/// </summary>
-/// <typeparam name="T">The type of the value returned on success.</typeparam>
-/// <typeparam name="TError">The type of the error returned on failure (must implement <see cref="IError"/>).</typeparam>
-public readonly struct Result<T, TError> : IResult
-    where TError : IError
+/// <summary>Either <see cref="Ok{T}"/> or <see cref="Err{TError}"/>.</summary>
+[Union]
+public readonly struct Result<T, TError> : IResult<Result<T, TError>, T, TError>, IUnion
+    where TError : notnull
     where T : notnull
 {
-    /// <summary>
-    /// Indicates whether the result is a success.
-    /// </summary>
-    public bool IsOk => _isOk;
-
-    /// <summary>
-    /// Indicates whether the result is a failure.
-    /// </summary>
-    public bool IsError => !IsOk;
+    private const byte UninitializedTag = 0;
+    private const byte OkTag = 1;
+    private const byte ErrorTag = 2;
 
     internal readonly T? _value;
     internal readonly TError? _error;
-    private readonly bool _isOk;
+    private readonly byte _tag;
 
-    /// <summary>
-    /// Creates a result representing success.
-    /// </summary>
-    public static Result<T, TError> Ok(T value) => new(value);
-
-    /// <summary>
-    /// Creates a result representing failure.
-    /// </summary>
-    public static Result<T, TError> Error(TError error) => new(error);
-
-    private Result(T value)
+    /// <summary>Creates a result representing success.</summary>
+    public Result(Ok<T> ok)
     {
-        _value = value;
-        _isOk = true;
+        _value = ok.Value;
+        _tag = OkTag;
     }
 
-    private Result(TError error)
+    /// <summary>Creates a result representing failure.</summary>
+    public Result(Err<TError> err)
     {
-        _error = error;
+        _error = err.Error;
+        _tag = ErrorTag;
     }
-    
+
+    /// <summary>Creates a result representing success.</summary>
+    public static Result<T, TError> Ok(T value) => new(new Ok<T>(value));
+
+    /// <summary>Creates a result representing failure.</summary>
+    public static Result<T, TError> Error(TError error) => new(new Err<TError>(error));
+
+    public static implicit operator Result<T, TError>(Ok<T> ok) => new(ok);
+
+    public static implicit operator Result<T, TError>(Err<TError> err) => new(err);
+
+    /// <summary>Whether the result is a success.</summary>
+    public bool IsOk => _tag == OkTag;
+
+    /// <summary>Whether the result is a failure.</summary>
+    public bool IsError => _tag == ErrorTag;
+
+    /// <summary><c>false</c> for <c>default</c>.</summary>
+    public bool HasValue => _tag != UninitializedTag;
+
+    /// <summary>The current case, boxed; <c>null</c> for <c>default</c>.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public object? Value => _tag switch
+    {
+        OkTag => new Ok<T>(_value!),
+        ErrorTag => new Err<TError>(_error!),
+        _ => null
+    };
+
+    /// <summary>The value as <c>Some</c>, otherwise <c>None</c>. Rust: <c>Result::ok</c>.</summary>
+    public Option<T> Ok() => _tag == OkTag ? Option<T>.Some(_value!) : Option<T>.None;
+
+    /// <summary>The error as <c>Some</c>, otherwise <c>None</c>. Rust: <c>Result::err</c>.</summary>
+    public Option<TError> Error() => _tag == ErrorTag ? Option<TError>.Some(_error!) : Option<TError>.None;
+
+    public bool TryGetValue(out Ok<T> value)
+    {
+        value = new Ok<T>(_value!);
+        return _tag == OkTag;
+    }
+
+    public bool TryGetValue(out Err<TError> value)
+    {
+        value = new Err<TError>(_error!);
+        return _tag == ErrorTag;
+    }
+
+    /// <exception cref="InvalidOperationException">Thrown when the result is <c>default</c>.</exception>
     public TResult Match<TResult>(
         Func<T, TResult> ok,
         Func<TError, TResult> error)
     {
-        return IsOk
-            ? ok(_value!)
-            : error(_error!);
+        return _tag switch
+        {
+            OkTag => ok(_value!),
+            ErrorTag => error(_error!),
+            _ => throw new InvalidOperationException("Result is not initialized")
+        };
     }
 }
-
