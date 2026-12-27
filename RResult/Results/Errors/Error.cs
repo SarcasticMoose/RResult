@@ -1,74 +1,53 @@
-using System.Collections.Frozen;
-using System.Collections.Immutable;
 using RResult.Results.Errors.Extensions;
 
 namespace RResult.Results.Errors;
 
 public abstract class BaseError : IError
 {
-#if NET8_0_OR_GREATER
-    private FrozenSet<IError> _errors;
-    private readonly FrozenDictionary<string, object> _arguments;
-#else
-    private readonly ImmutableDictionary<string,object> _arguments;
-    private readonly ImmutableHashSet<IError> _errors;
-#endif
-    
+    // Shared by every error without arguments, so it must be truly read-only.
+    private static readonly IReadOnlyDictionary<string, object> EmptyArguments = System.Collections.ObjectModel.ReadOnlyDictionary<string, object>.Empty;
+
+    private readonly IReadOnlyDictionary<string, object> _arguments;
+    private readonly IError[] _errors;
+
     public string Message { get; }
-    public IReadOnlyDictionary<string, object> Arguments => _arguments.ToFrozenDictionary();
-    public IReadOnlyCollection<IError> Errors => _errors.ToImmutableHashSet();
+    public IReadOnlyDictionary<string, object> Arguments => _arguments;
+    public IReadOnlyCollection<IError> Errors => _errors;
 
     public BaseError()
+        : this(string.Empty, null, null)
     {
-        Message = string.Empty;
-#if NET8_0_OR_GREATER
-        _arguments = FrozenDictionary<string, object>.Empty;
-        _errors = FrozenSet<IError>.Empty;
-#else
-        _errors = ImmutableHashSet<IError>.Empty;
-        _arguments = ImmutableDictionary<string, object>.Empty;
-#endif
     }
-    
+
     public BaseError(string message)
+        : this(message, null, null)
     {
-        Message = message;
-#if NET8_0_OR_GREATER
-        _arguments = FrozenDictionary<string, object>.Empty;
-        _errors = FrozenSet<IError>.Empty;
-#else
-        _errors = ImmutableHashSet<IError>.Empty;
-        _arguments = ImmutableDictionary<string, object>.Empty;
-#endif
     }
 
     public BaseError(string message, IReadOnlyDictionary<string, object> arguments)
+        : this(message, arguments, null)
     {
-        Message = message;
-#if NET8_0_OR_GREATER
-        _arguments = arguments.ToFrozenDictionary();
-        _errors = FrozenSet<IError>.Empty;
-#else
-        _errors = ImmutableHashSet<IError>.Empty;
-        _arguments = arguments.ToImmutableDictionary();
-#endif
     }
-    
+
     public BaseError(string message,
         IReadOnlyDictionary<string, object>? arguments = null,
         IEnumerable<IError>? nestedErrors = null)
     {
         Message = message;
 
-#if NET8_0_OR_GREATER
-        _arguments = arguments?.ToFrozenDictionary() ?? FrozenDictionary<string, object>.Empty;
-        _errors = nestedErrors != null ? nestedErrors.ToFrozenSet() : FrozenSet<IError>.Empty;
-#else
-        _arguments = arguments?.ToImmutableDictionary() ?? ImmutableDictionary<string, object>.Empty;
-        _errors = nestedErrors != null ? nestedErrors.ToImmutableHashSet() : ImmutableHashSet<IError>.Empty;
-#endif
+        _arguments = arguments is { Count: > 0 }
+            ? new Dictionary<string, object>(arguments)
+            : EmptyArguments;
+
+        _errors = nestedErrors is null ? Array.Empty<IError>() : CopyErrors(nestedErrors);
     }
-    
+
+    private static IError[] CopyErrors(IEnumerable<IError> nestedErrors)
+    {
+        var copy = nestedErrors.ToArray();
+        return copy.Length == 0 ? Array.Empty<IError>() : copy;
+    }
+
     public override string ToString()
     {
         return this.ToReadableString();
