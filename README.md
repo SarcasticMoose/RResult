@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icon.png" alt="RResults logo" width="128" height="128">
+</p>
+
 # RResults
 
 [![NuGet](https://img.shields.io/nuget/v/RResults?logo=nuget&label=NuGet)](https://www.nuget.org/packages/RResults)
