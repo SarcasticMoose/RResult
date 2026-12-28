@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file. See [conven
 ---
 ## [1.0.0] - 2026-12-28
 
+### Bug Fixes
+
+- **(extensions)** rename package ID to RResults.* - ([65ddf87](https://github.com/SarcasticMoose/RResults/commit/65ddf87cb0cf1358942e7b7865ca224f3d66277e)) - SarcasticMoose
+- **(results)** publish package as RResults - ([4720078](https://github.com/SarcasticMoose/RResults/commit/472007814b07b5c8d6cbe8e5cebd9cef21a334ec)) - SarcasticMoose
+
+### CI
+
+- skip release commit when changelog is unchanged - ([a714fc5](https://github.com/SarcasticMoose/RResults/commit/a714fc59917467a9e96b8250d66e42cf7f8bee70)) - SarcasticMoose
+
 ### Features
 
 - added .net 11 union based Result ([#10](https://github.com/SarcasticMoose/RResults/issues/10)) - ([37cbb86](https://github.com/SarcasticMoose/RResults/commit/37cbb86be4df353b1b14bbc91359f6c299e8a28b)) - Jakub Tokarczyk
