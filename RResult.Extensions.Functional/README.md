@@ -1,169 +1,94 @@
-# RResult Option Extensions
+# RResult.Extensions.Functional
 
-This library provides extension methods for working with `Option<T>` from the [`RResults`](https://www.nuget.org/packages/RResults/) package, allowing for more expressive and convenient handling of optional values.
-
-## Installation
-
-Install the package via NuGet (if published) or include the extension class in your project:
+Rust-style combinators for `Option<T>` and `Result<T, TError>` from [RResult](../RResult/README.md). Each method's XML docs name the Rust function it mirrors.
 
 ```bash
-dotnet add package RResults.Options.Extensions
+dotnet add package RResult.Extensions.Functional
 ```
 
-Include the extensions namespace in your code:
+## Result
 
 ```csharp
-using RResult.Options.Extensions;
+using RResult.Extensions.Functional.Results;
+
+var result = Parse("21")
+    .Map(x => x * 2)
+    .AndThen(Validate)
+    .Inspect(x => logger.LogInformation("Parsed {Value}", x))
+    .MapError(e => new AppError(e.Message));
+
+int value = result.UnwrapOr(0);
 ```
 
-## Extension Methods
+| Group | Methods |
+|---|---|
+| Transform | `Map`, `MapError`, `MapOr`, `MapOrElse` |
+| Chain | `AndThen`, `And`, `OrElse`, `Or`, `Flatten` |
+| Inspect | `IsOkAnd`, `IsErrorAnd`, `Inspect`, `InspectError` |
+| Unwrap | `UnwrapOrThrow`, `Expect` (the exception message uses `IError.Message`, or `ToString()` for other error types), `UnwrapErrorOrThrow`, `ExpectError`, `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault` |
+| Convert | `Transpose` (between `Result<Option<T>, E>` and `Option<Result<T, E>>`), `AsEnumerable` |
+| Collections | `Sequence`, `Traverse` (both stop at the first error) |
 
-### `IsSomeAnd`
+Methods that need an `Ok` or `Err` throw `InvalidOperationException` when called on `default(Result<T, TError>)`.
+
+### LINQ query syntax
+
+C# has no equivalent of Rust's `?` operator, but query syntax gets close. The first error short-circuits the rest:
 
 ```csharp
-public static bool IsSomeAnd<T>(this Option<T> opt, Func<T, bool> predicate)
+var sum = from a in Parse("1")
+          from b in Parse("2")
+          select a + b;
 ```
 
-* **Description:** Returns `true` if the `Option` contains a value (`Some`) **and** the value satisfies the given predicate.
-* **Parameters:**
+### Wrapping code that throws
 
-    * `opt`: The `Option<T>` to evaluate.
-    * `predicate`: A function that takes the contained value and returns a boolean.
-* **Example:**
+`Result.Try` runs a function and turns an exception into an error. `OperationCanceledException` is rethrown.
 
 ```csharp
-Option<int> opt = Option.Some(5);
-bool result = opt.IsSomeAnd(x => x > 3); // true
+var result = Result.Try(
+    () => File.ReadAllText(path),
+    ex => new IoError(ex.Message));
 ```
 
----
+## Async
 
-### `IsNoneOr`
+The same namespace has async versions for `Result`. `MapAsync`, `MapErrorAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `InspectErrorAsync`, `UnwrapOrElseAsync` and `MatchAsync` take async callbacks on a `Result`, and sync or async callbacks on a `Task<Result>`. `UnwrapOrAsync` also works on a `Task<Result>`. You can chain these calls without awaiting each step:
 
 ```csharp
-public static bool IsNoneOr<T>(this Option<T> opt, Func<T, bool> predicate)
+var name = await AsyncResult.TryAsync(
+        () => httpClient.GetStringAsync(url),
+        ex => new HttpError(ex.Message))
+    .MapAsync(json => ParseUser(json))
+    .AndThenAsync(user => LoadProfileAsync(user.Id))
+    .MatchAsync(
+        ok: profile => profile.DisplayName,
+        error: e => "unknown");
 ```
 
-* **Description:** Returns `true` if the `Option` is `None` **or** the contained value satisfies the predicate.
-* **Parameters:**
-
-    * `opt`: The `Option<T>` to evaluate.
-    * `predicate`: A function that takes the contained value and returns a boolean.
-* **Example:**
+LINQ query syntax works with `Task<Result>` too, which is the closest C# gets to Rust's `.await?`. Sync and async steps can be mixed in any order, and the first error stops the query:
 
 ```csharp
-Option<int> opt = Option.None<int>();
-bool result = opt.IsNoneOr(x => x > 3); // true (because it's None)
+var profile = await (from json in FetchAsync(url)
+                     from user in ParseUser(json)
+                     from p in LoadProfileAsync(user.Id)
+                     select p);
 ```
 
----
+`AsyncResult.TryAsync` awaits a function and turns an exception into an error. `OperationCanceledException` is rethrown. `TraverseAsync` runs an async selector over a sequence one element at a time and stops at the first error.
 
-### `IsSomeOr`
+## Option
 
 ```csharp
-public static bool IsSomeOr<T>(this Option<T> opt, Func<T, bool> predicate)
+using RResult.Extensions.Functional.Option;
+
+var name = option.Expect("name is required"); // throws InvalidOperationException with this message on None
+
+var opt = Option<int>.Some(42);
+ReadOnlySpan<int> span = opt.AsSlice(); // one element on Some, empty on None
+
+Result<int, string> r = opt.OkOr("missing");          // Some -> Ok, None -> Err("missing")
+Result<int, string> l = opt.OkOrElse(() => "missing"); // error built only on None
 ```
 
-* **Description:** Returns `true` if the `Option` is `Some` **or** the contained value satisfies the predicate.
-
-* **Parameters:**
-
-    * `opt`: The `Option<T>` to evaluate.
-    * `predicate`: A function that takes the contained value and returns a boolean.
-* **Example:**
-
-```csharp
-Option<int> opt = Option<int>.Some(-10);
-Console.WriteLine(opt.IsSomeOr(x => x > 20)); //true
-```
-
----
-
-## Option Unwrap Extensions
-
-### `UnwrapOr`
-
-```csharp
-public static T UnwrapOr<T>(this Option<T> opt, T value)
-```
-
-- **Description:** Returns the inner value if the option is `Some`; otherwise returns the provided fallback value.
-- **Example:**
-
-```csharp
-Option<int> opt = Option.None<int>();
-int result = opt.UnwrapOr(10); // 10
-```
-
----
-
-### `UnwrapOrElse`
-
-```csharp
-public static T UnwrapOrElse<T>(this Option<T> opt, Func<T> fallback)
-```
-
-- **Description:** Returns the inner value if the option is `Some`; otherwise executes the provided function and returns its result.
-- **Example:**
-
-```csharp
-Option<string> opt = Option.None<string>();
-string result = opt.UnwrapOrElse(() => "computed"); // "computed"
-```
-
----
-
-### `UnwrapOrDefault`
-
-```csharp
-public static T UnwrapOrDefault<T>(this Option<T> opt)
-    where T : struct
-```
-
-- **Description:**  
-  Returns the contained value when the option is `Some`.  
-  If the option is `None`, it returns `default(T)`.  
-  Since this overload is restricted to value types (`struct`), `default(T)` is guaranteed to be non-null.
-
-- **Example:**
-
-```csharp
-Option<int> some = Option.Some(42);
-Option<int> none = Option.None<int>();
-
-int a = some.UnwrapOrDefault(); // 42
-int b = none.UnwrapOrDefault(); // 0  (default(int))
-```
----
-
-## Additional Option Extensions
-
-### `AsSlice`
-
-```csharp
-public static ReadOnlySpan<T> AsSlice<T>(this Option<T> opt)
-```
-
-- **Description:** Returns a `ReadOnlySpan<T>` containing the inner value if the option is `Some`; otherwise returns an empty span.
-- **Example:**
-
-```csharp
-Option<int> opt = Option.Some(42);
-ReadOnlySpan<int> span = opt.AsSlice(); // span[0] == 42
-```
-
----
-
-### `Expect`
-
-```csharp
-public static T Expect<T>(this Option<T> opt, string message)
-```
-
-- **Description:** Returns the inner value if the option is `Some`; otherwise throws `InvalidOperationException` with the provided message.
-- **Example:**
-
-```csharp
-Option<string> opt = Option.Some("hello");
-string value = opt.Expect("should never fail");
-```
+`AsSlice` has overloads for `Option<T[]>` and `Option<string>` that return a span over the whole array or string. It takes the option by `ref`, so call it on a variable.

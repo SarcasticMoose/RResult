@@ -1,66 +1,85 @@
-﻿namespace RResult.Options;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
-/// <summary>
-/// Represents an optional value: every <see cref="Option{T}"/> is either <c>Some</c> and contains a value,
-/// or <c>None</c> and contains no value.
-/// </summary>
-/// <typeparam name="T">The type of the contained value.</typeparam>
-public readonly struct Option<T>
+namespace RResult.Options;
+
+/// <summary>Either <see cref="Some{T}"/> or <see cref="Options.None"/>.</summary>
+[Union]
+public readonly struct Option<T> : IUnion
 {
     internal readonly T _value;
     internal readonly bool _isSome;
-    
-    /// <summary>
-    /// Creates an <see cref="Option{T}"/> that contains a value.
-    /// This represents the <c>Some</c> variant, meaning the option has a value.
-    /// </summary>
-    /// <param name="value">The value to wrap in the option.</param>
-    /// <returns>An <see cref="Option{T}"/> containing the given value.</returns>
-    public static Option<T> Some(T value) => new(value);
 
-    /// <summary>
-    /// Returns an <see cref="Option{T}"/> representing the <c>None</c> variant,
-    /// meaning the option has no value.
-    /// </summary>
-    /// <returns>An <see cref="Option{T}"/> with no value.</returns>
-    public static Option<T> None => new();
-
-    private Option(T value)
+    /// <summary>Creates <c>Some</c>; <c>null</c> gives <c>None</c>.</summary>
+    public Option(Some<T> some)
     {
-        _value = value;
-        _isSome = value != null;
+        _value = some.Value;
+        _isSome = IsNotNull(some.Value);
     }
-    
-    private Option(bool _)
+
+    private static readonly bool IsNullableValueType = Nullable.GetUnderlyingType(typeof(T)) is not null;
+
+    private static bool IsNotNull(T value)
+    {
+        if (!typeof(T).IsValueType)
+            return value is not null;
+
+        return !IsNullableValueType || !EqualityComparer<T>.Default.Equals(value, default!);
+    }
+
+    /// <summary>Creates an empty option.</summary>
+    public Option(Options.None none)
     {
         _value = default!;
         _isSome = false;
     }
-    
-    /// <summary>
-    /// Returns <c>true</c> if the option contains a value (i.e., is the <c>Some</c> variant).
-    /// </summary>
-    /// <returns><c>true</c> if this option has a value; otherwise, <c>false</c>.</returns>
+
+    /// <summary>Creates <c>Some</c>.</summary>
+    public static Option<T> Some(T value) => new(new Some<T>(value));
+
+    /// <summary>An empty option.</summary>
+    public static Option<T> None => default;
+
+    public static implicit operator Option<T>(Some<T> some) => new(some);
+
+    public static implicit operator Option<T>(Options.None none) => default;
+
+    /// <summary>Whether the option is <c>Some</c>.</summary>
     public bool IsSome => _isSome;
-    
-    /// <summary>
-    /// Returns <c>true</c> if the option contains a value (i.e., is the <c>Some</c> variant).
-    /// </summary>
-    /// <returns><c>true</c> if this option has a value; otherwise, <c>false</c>.</returns>
+
+    /// <summary>Whether the option is <c>None</c>.</summary>
     public bool IsNone => !IsSome;
-    
-    /// <summary>
-    /// Returns the contained value if this <see cref="Option{T}"/> is <c>Some</c>.
-    /// Throws an <see cref="InvalidOperationException"/> if the option is <c>None</c>.
-    /// </summary>
-    /// <returns>The value contained in the option.</returns>
+
+    /// <summary>Always <c>true</c>: <c>default</c> is a valid <c>None</c>.</summary>
+    public bool HasValue => true;
+
+    /// <summary>The current case, boxed.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public object Value => _isSome ? new Some<T>(_value) : new Options.None();
+
+    public bool TryGetValue(out Some<T> value)
+    {
+        value = new Some<T>(_value);
+        return _isSome;
+    }
+
+    public bool TryGetValue(out Options.None value)
+    {
+        value = default;
+        return !_isSome;
+    }
+
+    /// <summary>Returns the value, or throws on <c>None</c>.</summary>
     /// <exception cref="InvalidOperationException">Thrown when the option is <c>None</c>.</exception>
     public T UnwrapOrThrow()
     {
         OptionExtensions.EnsureSome(IsSome);
         return _value;
     }
-    
+
+    /// <summary>Enumerates the value once when <c>Some</c>; allocation-free <c>foreach</c>.</summary>
+    public OptionEnumerator<T> GetEnumerator() => new(this);
+
     public TResult Match<TResult>(
         Func<T, TResult> some,
         Func<TResult> none)

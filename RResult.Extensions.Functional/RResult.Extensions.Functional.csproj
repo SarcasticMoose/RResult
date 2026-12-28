@@ -1,9 +1,14 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
+        <LangVersion>preview</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <IsAotCompatible>true</IsAotCompatible>
+        <VersionPrefix>1.0.0</VersionPrefix>
+        <Description>Rust-style combinators (Map, AndThen, OkOr, Sequence, async pipelines and more) for RResult Option&lt;T&gt; and Result&lt;T, TError&gt;.</Description>
+        <VersionSuffix Condition="'$(Configuration)' == 'Debug' And '$(VersionSuffix)' == ''">dev.$([System.DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))</VersionSuffix>
     </PropertyGroup>
 
     <ItemGroup>

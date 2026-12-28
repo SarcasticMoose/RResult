@@ -1,0 +1,15 @@
+using RResult.Options;
+
+namespace RResult.Extensions.Functional.Option;
+
+public static class OptionStateExtensions
+{
+    /// <summary>Maps both cases, passing <paramref name="state"/> to each. Rust: <c>Option::map_or_else</c>.</summary>
+    public static TResult Match<T, TState, TResult>(
+        this Option<T> opt,
+        TState state,
+        Func<T, TState, TResult> some,
+        Func<TState, TResult> none)
+        where TState : allows ref struct
+        => opt.IsSome ? some(opt._value, state) : none(state);
+}

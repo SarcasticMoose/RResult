@@ -1,0 +1,80 @@
+name: PR check
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  COVERAGE_THRESHOLD: 90
+
+jobs:
+  test:
+    name: Test & coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build RResult.slnx -c Release
+
+      - name: Test with coverage
+        run: >
+          dotnet test --solution RResult.slnx -c Release --no-build
+          --coverage --coverage-output-format cobertura
+          --results-directory ${{ github.workspace }}/TestResults
+
+      - name: Install ReportGenerator
+        run: dotnet tool install --global dotnet-reportgenerator-globaltool
+
+      - name: Generate coverage report
+        run: >
+          reportgenerator
+          "-reports:TestResults/*.cobertura.xml"
+          -targetdir:coverage
+          "-reporttypes:Html;JsonSummary;MarkdownSummaryGithub;Cobertura"
+          "-assemblyfilters:-*.Tests"
+          "-title:RResult coverage"
+
+      - name: Add coverage summary to job
+        run: cat coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: warn
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/
+          if-no-files-found: warn
+
+      - name: Check coverage threshold
+        run: |
+          line=$(python3 -c "import json; print(json.load(open('coverage/Summary.json'))['summary']['linecoverage'])")
+          echo "Line coverage: ${line}% (required: ${COVERAGE_THRESHOLD}%)"
+          if python3 -c "import sys; sys.exit(0 if float('$line') >= float('$COVERAGE_THRESHOLD') else 1)"; then
+            echo "Coverage OK"
+          else
+            echo "::error::Line coverage ${line}% is below the required ${COVERAGE_THRESHOLD}%"
+            exit 1
+          fi

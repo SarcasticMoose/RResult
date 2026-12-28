@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net11.0</TargetFramework>
+        <LangVersion>preview</LangVersion>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <IsPackable>false</IsPackable>
+        <!-- Use the SDK's Roslyn: the Microsoft.CodeAnalysis NuGet packages predate C# unions. -->
+        <_SdkRoslynDir>$(RoslynTargetsPath)/bincore/</_SdkRoslynDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="TUnit" Version="1.95.10" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Reference Include="Microsoft.CodeAnalysis" HintPath="$(_SdkRoslynDir)Microsoft.CodeAnalysis.dll" Private="true" />
+        <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(_SdkRoslynDir)Microsoft.CodeAnalysis.CSharp.dll" Private="true" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\RResult.Extensions.Functional\RResult.Extensions.Functional.csproj" />
+        <ProjectReference Include="..\RResult.Analyzers\RResult.Analyzers.csproj" />
+    </ItemGroup>
+
+</Project>
