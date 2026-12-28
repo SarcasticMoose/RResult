@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using RResult.Results;
+using RResults.Results;
 
-namespace RResult.Extensions.Functional.Results.Async;
+namespace RResults.Extensions.Functional.Results.Async;
 
 /// <summary>
 /// LINQ query syntax for async results; sources and steps may be <c>Task</c>, <c>ValueTask</c> or sync.

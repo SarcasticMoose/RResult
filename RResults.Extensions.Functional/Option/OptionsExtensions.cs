@@ -1,7 +1,7 @@
-using RResult.Options;
-using RResult.Results;
+using RResults.Options;
+using RResults.Results;
 
-namespace RResult.Extensions.Functional.Option;
+namespace RResults.Extensions.Functional.Option;
 
 public static class OptionsExtensions
 {

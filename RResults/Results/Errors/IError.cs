@@ -1,4 +1,4 @@
-namespace RResult.Results.Errors;
+namespace RResults.Results.Errors;
 
 public interface IError
 {

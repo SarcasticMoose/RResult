@@ -1,6 +1,6 @@
-using RResult.Options;
+using RResults.Options;
 
-namespace RResult.Extensions.Functional.Option;
+namespace RResults.Extensions.Functional.Option;
 
 public static class OptionStateExtensions
 {

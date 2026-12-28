@@ -1,6 +1,6 @@
-using RResult.Results;
+using RResults.Results;
 
-namespace RResult.Extensions.Functional.Results;
+namespace RResults.Extensions.Functional.Results;
 
 /// <summary>LINQ query syntax for <see cref="Result{T, TError}"/>; the first error short-circuits.</summary>
 public static class LinqExtensions

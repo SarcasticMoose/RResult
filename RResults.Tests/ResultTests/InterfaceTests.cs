@@ -1,7 +1,7 @@
-using RResult.Results;
-using RResult.Results.Errors;
+using RResults.Results;
+using RResults.Results.Errors;
 
-namespace RResult.Tests.ResultTests;
+namespace RResults.Tests.ResultTests;
 
 public class InterfaceTests
 {

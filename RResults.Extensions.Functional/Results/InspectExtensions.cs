@@ -1,6 +1,6 @@
-using RResult.Results;
+using RResults.Results;
 
-namespace RResult.Extensions.Functional.Results;
+namespace RResults.Extensions.Functional.Results;
 
 public static class InspectExtensions
 {

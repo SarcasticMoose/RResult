@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace RResult.Options;
+namespace RResults.Options;
 
 /// <summary>Either <see cref="Some{T}"/> or <see cref="Options.None"/>.</summary>
 [Union]

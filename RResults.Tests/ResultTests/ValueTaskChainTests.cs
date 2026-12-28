@@ -1,8 +1,8 @@
-using RResult.Extensions.Functional.Results;
-using RResult.Extensions.Functional.Results.Async;
-using RResult.Results;
+using RResults.Extensions.Functional.Results;
+using RResults.Extensions.Functional.Results.Async;
+using RResults.Results;
 
-namespace RResult.Tests.ResultTests;
+namespace RResults.Tests.ResultTests;
 
 public class ValueTaskChainTests
 {

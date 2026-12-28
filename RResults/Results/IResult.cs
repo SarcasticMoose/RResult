@@ -1,6 +1,6 @@
-using RResult.Options;
+using RResults.Options;
 
-namespace RResult.Results;
+namespace RResults.Results;
 
 /// <summary>Non-generic view of a result. Casting a struct to it boxes.</summary>
 public interface IResult

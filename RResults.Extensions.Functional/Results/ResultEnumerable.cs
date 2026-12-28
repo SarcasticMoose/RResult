@@ -1,6 +1,6 @@
 using System.Collections;
 
-namespace RResult.Extensions.Functional.Results;
+namespace RResults.Extensions.Functional.Results;
 
 /// <summary>Zero or one values, returned by <c>AsEnumerable</c>. <c>foreach</c> uses the struct <see cref="Enumerator"/>.</summary>
 public readonly struct ResultEnumerable<T> : IEnumerable<T>

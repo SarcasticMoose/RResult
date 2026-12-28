@@ -1,6 +1,6 @@
-using RResult.Results.Errors.Extensions;
+using RResults.Results.Errors.Extensions;
 
-namespace RResult.Results.Errors;
+namespace RResults.Results.Errors;
 
 public abstract class BaseError : IError
 {

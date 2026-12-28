@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace RResult.Analyzers;
+namespace RResults.Analyzers;
 
 /// <summary>
 /// Reports explicit reads of <c>Value</c> on <c>Option&lt;T&gt;</c> and <c>Result&lt;T, TError&gt;</c>.
@@ -15,8 +15,8 @@ public sealed class UnionValueAccessAnalyzer : DiagnosticAnalyzer
 {
     public const string DiagnosticId = "RR0001";
 
-    private const string OptionMetadataName = "RResult.Options.Option`1";
-    private const string ResultMetadataName = "RResult.Results.Result`2";
+    private const string OptionMetadataName = "RResults.Options.Option`1";
+    private const string ResultMetadataName = "RResults.Results.Result`2";
     private const string ValuePropertyName = "Value";
 
     public static readonly DiagnosticDescriptor Rule = new(

@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using RResult.Options;
+using RResults.Options;
 
-namespace RResult.Results;
+namespace RResults.Results;
 
 /// <summary>Either <see cref="Ok{T}"/> or <see cref="Err{TError}"/>.</summary>
 [Union]

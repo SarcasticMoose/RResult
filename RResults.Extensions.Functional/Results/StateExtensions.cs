@@ -1,6 +1,6 @@
-using RResult.Results;
+using RResults.Results;
 
-namespace RResult.Extensions.Functional.Results;
+namespace RResults.Extensions.Functional.Results;
 
 /// <summary>State-passing overloads: pass data through <paramref name="state"/> to avoid closure allocations.</summary>
 public static class StateExtensions

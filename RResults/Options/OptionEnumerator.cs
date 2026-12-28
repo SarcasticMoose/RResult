@@ -1,4 +1,4 @@
-namespace RResult.Options;
+namespace RResults.Options;
 
 /// <summary>Yields the value of a <see cref="Option{T}"/> once when <c>Some</c>, and nothing when <c>None</c>.</summary>
 public struct OptionEnumerator<T>
