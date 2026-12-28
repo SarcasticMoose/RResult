@@ -6,6 +6,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IsAotCompatible>true</IsAotCompatible>
+        <PackageId>RResults</PackageId>
         <IncludeBuildOutput>true</IncludeBuildOutput>
         <Description>Rust-like Option&lt;T&gt; and Result&lt;T, TError&gt; for C#, built on C# unions. Allocation-free pattern matching, AOT compatible.</Description>
     </PropertyGroup>

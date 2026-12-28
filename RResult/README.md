@@ -5,7 +5,7 @@
 Both types are structs built on C# unions. They store their cases inline, and pattern matching on them does not allocate. The library is AOT compatible and avoids reflection.
 
 ```bash
-dotnet add package RResult
+dotnet add package RResults
 ```
 
 For combinators such as `Map`, `AndThen` and `UnwrapOr`, see [RResult.Extensions.Functional](../RResult.Extensions.Functional/README.md).

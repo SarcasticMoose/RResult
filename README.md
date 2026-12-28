@@ -10,12 +10,12 @@ Rust-style `Option<T>` and `Result<T, TError>` types for C#, built on C# unions.
 
 | Package | Description | Docs |
 |---|---|---|
-| `RResult` | `Option<T>`, `Result<T, TError>`, errors and analyzers | [README](RResult/README.md) |
-| `RResult.Extensions.Functional` | Rust-style combinators (`Map`, `AndThen`, `UnwrapOr`, …), sync and async | [README](RResult.Extensions.Functional/README.md) |
+| `RResults` | `Option<T>`, `Result<T, TError>`, errors and analyzers | [README](RResult/README.md) |
+| `RResults.Extensions.Functional` | Rust-style combinators (`Map`, `AndThen`, `UnwrapOr`, …), sync and async | [README](RResult.Extensions.Functional/README.md) |
 
 ```bash
-dotnet add package RResult
-dotnet add package RResult.Extensions.Functional
+dotnet add package RResults
+dotnet add package RResults.Extensions.Functional
 ```
 
 ## License
