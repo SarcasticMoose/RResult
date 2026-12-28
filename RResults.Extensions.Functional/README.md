@@ -1,6 +1,6 @@
-# RResult.Extensions.Functional
+# RResults.Extensions.Functional
 
-Rust-style combinators for `Option<T>` and `Result<T, TError>` from [RResult](../RResults/README.md). Each method's XML docs name the Rust function it mirrors.
+Rust-style combinators for `Option<T>` and `Result<T, TError>` from [RResults](../RResults/README.md). Each method's XML docs name the Rust function it mirrors.
 
 ```bash
 dotnet add package RResults.Extensions.Functional
@@ -9,7 +9,7 @@ dotnet add package RResults.Extensions.Functional
 ## Result
 
 ```csharp
-using RResult.Extensions.Functional.Results;
+using RResults.Extensions.Functional.Results;
 
 var result = Parse("21")
     .Map(x => x * 2)
@@ -80,7 +80,7 @@ var profile = await (from json in FetchAsync(url)
 ## Option
 
 ```csharp
-using RResult.Extensions.Functional.Option;
+using RResults.Extensions.Functional.Option;
 
 var name = option.Expect("name is required"); // throws InvalidOperationException with this message on None
 

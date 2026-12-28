@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using RResult.Results;
+using RResults.Results;
 
-namespace RResult.Extensions.Functional.Results;
+namespace RResults.Extensions.Functional.Results;
 
 /// <summary>Async helpers for creating results.</summary>
 public static class AsyncResult

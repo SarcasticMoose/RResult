@@ -1,4 +1,4 @@
-namespace RResult.Analyzers.Tests;
+namespace RResults.Analyzers.Tests;
 
 public class UnionValueAccessAnalyzerTests
 {

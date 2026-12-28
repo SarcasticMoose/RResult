@@ -1,9 +1,9 @@
-using RResult.Extensions.Functional.Results;
-using RResult.Extensions.Functional.Results.Async;
-using RResult.Options;
-using RResult.Results;
+using RResults.Extensions.Functional.Results;
+using RResults.Extensions.Functional.Results.Async;
+using RResults.Options;
+using RResults.Results;
 
-namespace RResult.Tests.ResultTests;
+namespace RResults.Tests.ResultTests;
 
 /// <summary>
 /// Guards the "no garbage" promise: the hot paths of <see cref="Result{T, TError}"/> must not

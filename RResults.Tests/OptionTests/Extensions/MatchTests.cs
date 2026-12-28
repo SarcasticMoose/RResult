@@ -1,6 +1,6 @@
-using RResult.Options;
+using RResults.Options;
 
-namespace RResult.Tests.OptionTests.Extensions;
+namespace RResults.Tests.OptionTests.Extensions;
 
 public class MatchTests
 {

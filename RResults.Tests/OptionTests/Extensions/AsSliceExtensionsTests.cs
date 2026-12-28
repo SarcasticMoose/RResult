@@ -1,7 +1,7 @@
-using RResult.Extensions.Functional.Option;
-using RResult.Options;
+using RResults.Extensions.Functional.Option;
+using RResults.Options;
 
-namespace RResult.Tests.OptionTests.Extensions;
+namespace RResults.Tests.OptionTests.Extensions;
 
 // A span cannot live across an await, so each test reads the span before asserting.
 public class AsSliceExtensionsTests

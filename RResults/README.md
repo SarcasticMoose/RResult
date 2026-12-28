@@ -1,4 +1,4 @@
-# RResult
+# RResults
 
 `Option<T>` and `Result<T, TError>` for C#, modelled on Rust. Use `Option<T>` instead of `null` when a value can be missing, and return `Result<T, TError>` instead of throwing when an operation can fail. The error type is part of the method signature, so callers have to deal with it.
 
@@ -8,14 +8,14 @@ Both types are structs built on C# unions. They store their cases inline, and pa
 dotnet add package RResults
 ```
 
-For combinators such as `Map`, `AndThen` and `UnwrapOr`, see [RResult.Extensions.Functional](../RResults.Extensions.Functional/README.md).
+For combinators such as `Map`, `AndThen` and `UnwrapOr`, see [RResults.Extensions.Functional](../RResults.Extensions.Functional/README.md).
 
 ## Option&lt;T&gt;
 
 An `Option<T>` is either `Some`, holding a value, or `None`, holding nothing.
 
 ```csharp
-using RResult.Options;
+using RResults.Options;
 
 var some = Option<int>.Some(42);
 var none = Option<int>.None;
@@ -54,7 +54,7 @@ var value = option.UnwrapOrThrow(); // throws InvalidOperationException on None
 A `Result<T, TError>` is either `Ok`, holding a value, or `Err`, holding an error. As in Rust, `TError` can be any non-null type: an `int`, a `string`, an enum, or a class that implements `IError`.
 
 ```csharp
-using RResult.Results;
+using RResults.Results;
 
 static Result<int, ParseError> Parse(string s) =>
     int.TryParse(s, out var i)
@@ -103,7 +103,7 @@ static void Log<TResult>(TResult result) where TResult : IResult
 `IError` and `BaseError` are optional. Use them when you want a ready-made error type with a message, a dictionary of arguments and a collection of nested errors. Implement `IError` directly or derive from `BaseError`.
 
 ```csharp
-using RResult.Results.Errors;
+using RResults.Results.Errors;
 
 public sealed class ParseError(string input)
     : BaseError("Could not parse input", new Dictionary<string, object> { ["input"] = input });

@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using RResult.Results;
+using RResults.Results;
 
-namespace RResult.Extensions.Functional.Results.Async;
+namespace RResults.Extensions.Functional.Results.Async;
 
 /// <summary>Result operations with async callbacks.</summary>
 /// <remarks>

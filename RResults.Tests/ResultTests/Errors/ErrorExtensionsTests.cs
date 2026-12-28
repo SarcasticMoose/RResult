@@ -1,9 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Text.Json;
-using RResult.Results.Errors;
-using RResult.Results.Errors.Extensions;
+using RResults.Results.Errors;
+using RResults.Results.Errors.Extensions;
 
-namespace RResult.Tests.ResultTests.Errors;
+namespace RResults.Tests.ResultTests.Errors;
 
 public class ErrorExtensionsTests
 {

@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using RResult.Options;
+using RResults.Options;
 
-namespace RResult.Extensions.Functional.Option;
+namespace RResults.Extensions.Functional.Option;
 
 public static class AsSliceExtensions
 {

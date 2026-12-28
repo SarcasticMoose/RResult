@@ -1,6 +1,6 @@
-using RResult.Results;
+using RResults.Results;
 
-namespace RResult.Extensions.Functional.Results;
+namespace RResults.Extensions.Functional.Results;
 
 /// <summary>Helpers for creating results from code that throws exceptions.</summary>
 public static class Result

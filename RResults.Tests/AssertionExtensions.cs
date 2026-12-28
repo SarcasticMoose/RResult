@@ -2,7 +2,7 @@ using TUnit.Assertions.Conditions;
 using TUnit.Assertions.Core;
 using TUnit.Assertions.Enums;
 
-namespace RResult.Tests;
+namespace RResults.Tests;
 
 internal static class AssertionExtensions
 {

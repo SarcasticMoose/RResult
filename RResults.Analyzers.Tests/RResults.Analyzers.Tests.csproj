@@ -6,7 +6,6 @@
         <OutputType>Exe</OutputType>
         <TargetFramework>net11.0</TargetFramework>
         <LangVersion>preview</LangVersion>
-        <RootNamespace>RResult.Analyzers.Tests</RootNamespace>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <IsPackable>false</IsPackable>
         <!-- Use the SDK's Roslyn: the Microsoft.CodeAnalysis NuGet packages predate C# unions. -->

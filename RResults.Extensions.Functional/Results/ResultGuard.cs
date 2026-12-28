@@ -1,4 +1,4 @@
-namespace RResult.Extensions.Functional.Results;
+namespace RResults.Extensions.Functional.Results;
 
 internal static class ResultGuard
 {

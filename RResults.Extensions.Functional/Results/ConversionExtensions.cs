@@ -1,7 +1,7 @@
-using RResult.Options;
-using RResult.Results;
+using RResults.Options;
+using RResults.Results;
 
-namespace RResult.Extensions.Functional.Results;
+namespace RResults.Extensions.Functional.Results;
 
 public static class ConversionExtensions
 {

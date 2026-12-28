@@ -1,6 +1,6 @@
-using RResult.Results.Errors;
+using RResults.Results.Errors;
 
-namespace RResult.Tests.ResultTests;
+namespace RResults.Tests.ResultTests;
 
 public class TestBaseError(string? message = null) : BaseError(message ?? "Operation Failed");
 

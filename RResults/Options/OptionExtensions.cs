@@ -1,4 +1,4 @@
-namespace RResult.Options;
+namespace RResults.Options;
 
 internal static class OptionExtensions
 {

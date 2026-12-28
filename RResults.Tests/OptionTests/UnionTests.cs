@@ -1,6 +1,6 @@
-using RResult.Options;
+using RResults.Options;
 
-namespace RResult.Tests.OptionTests;
+namespace RResults.Tests.OptionTests;
 
 public class UnionTests
 {

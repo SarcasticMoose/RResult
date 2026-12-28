@@ -1,9 +1,9 @@
-using RResult.Extensions.Functional.Option;
-using RResult.Extensions.Functional.Results;
-using RResult.Options;
-using RResult.Results;
+using RResults.Extensions.Functional.Option;
+using RResults.Extensions.Functional.Results;
+using RResults.Options;
+using RResults.Results;
 
-namespace RResult.Tests.ResultTests;
+namespace RResults.Tests.ResultTests;
 
 public enum ParseError
 {

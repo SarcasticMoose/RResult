@@ -2,12 +2,12 @@ using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
-using RResult.Extensions.Functional.Results;
-using RResult.Options;
+using RResults.Extensions.Functional.Results;
+using RResults.Options;
 
-namespace RResult.Analyzers.Tests;
+namespace RResults.Analyzers.Tests;
 
-/// <summary>Compiles a snippet in memory against RResult.dll and RResult.Extensions.Functional.dll and runs <see cref="UnionValueAccessAnalyzer"/> on it.</summary>
+/// <summary>Compiles a snippet in memory against RResults.dll and RResults.Extensions.Functional.dll and runs <see cref="UnionValueAccessAnalyzer"/> on it.</summary>
 internal static class AnalyzerRunner
 {
     private static readonly ImmutableArray<MetadataReference> References = BuildReferences();
@@ -30,9 +30,9 @@ internal static class AnalyzerRunner
     {
         var source = $$"""
             using System;
-            using RResult.Options;
-            using RResult.Results;
-            using RResult.Extensions.Functional.Results;
+            using RResults.Options;
+            using RResults.Results;
+            using RResults.Extensions.Functional.Results;
 
             public static class Snippet
             {
