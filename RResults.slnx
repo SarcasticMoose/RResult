@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="RResults.Analyzers.Tests/RResults.Analyzers.Tests.csproj" />
+  <Project Path="RResults.Analyzers/RResults.Analyzers.csproj" />
+  <Project Path="RResults.Extensions.Functional/RResults.Extensions.Functional.csproj" />
+  <Project Path="RResults.Tests/RResults.Tests.csproj" />
+  <Project Path="RResults/RResults.csproj" />
+</Solution>

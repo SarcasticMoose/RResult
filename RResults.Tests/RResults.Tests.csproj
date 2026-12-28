@@ -15,8 +15,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\RResult.Extensions.Functional\RResult.Extensions.Functional.csproj" />
-      <ProjectReference Include="..\RResult.Analyzers\RResult.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+      <ProjectReference Include="..\RResults.Extensions.Functional\RResults.Extensions.Functional.csproj" />
+      <ProjectReference Include="..\RResults.Analyzers\RResults.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
 
 </Project>

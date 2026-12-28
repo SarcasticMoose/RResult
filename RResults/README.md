@@ -8,7 +8,7 @@ Both types are structs built on C# unions. They store their cases inline, and pa
 dotnet add package RResults
 ```
 
-For combinators such as `Map`, `AndThen` and `UnwrapOr`, see [RResult.Extensions.Functional](../RResult.Extensions.Functional/README.md).
+For combinators such as `Map`, `AndThen` and `UnwrapOr`, see [RResult.Extensions.Functional](../RResults.Extensions.Functional/README.md).
 
 ## Option&lt;T&gt;
 

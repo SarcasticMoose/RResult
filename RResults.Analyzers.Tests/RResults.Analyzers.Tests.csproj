@@ -6,6 +6,7 @@
         <OutputType>Exe</OutputType>
         <TargetFramework>net11.0</TargetFramework>
         <LangVersion>preview</LangVersion>
+        <RootNamespace>RResult.Analyzers.Tests</RootNamespace>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <IsPackable>false</IsPackable>
         <!-- Use the SDK's Roslyn: the Microsoft.CodeAnalysis NuGet packages predate C# unions. -->
@@ -22,8 +23,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\RResult.Extensions.Functional\RResult.Extensions.Functional.csproj" />
-        <ProjectReference Include="..\RResult.Analyzers\RResult.Analyzers.csproj" />
+        <ProjectReference Include="..\RResults.Extensions.Functional\RResults.Extensions.Functional.csproj" />
+        <ProjectReference Include="..\RResults.Analyzers\RResults.Analyzers.csproj" />
     </ItemGroup>
 
 </Project>
