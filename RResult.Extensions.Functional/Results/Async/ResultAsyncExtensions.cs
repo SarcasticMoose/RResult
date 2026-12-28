@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using RResult.Results;
 
-namespace RResult.Extensions.Functional.Results;
+namespace RResult.Extensions.Functional.Results.Async;
 
 /// <summary>Result operations with async callbacks.</summary>
 /// <remarks>
@@ -12,8 +12,6 @@ namespace RResult.Extensions.Functional.Results;
 /// </remarks>
 public static class ResultAsyncExtensions
 {
-    // ---------- Map / MapError ----------
-
     /// <summary>Async <c>Map</c>: maps the success value, leaving an error untouched.</summary>
     /// <exception cref="InvalidOperationException">Thrown when the result is <c>default</c>.</exception>
     [OverloadResolutionPriority(1)]
@@ -55,8 +53,6 @@ public static class ResultAsyncExtensions
         if (result.IsError) return AsError<T, TNewError>(new ValueTask<TNewError>(map(result._error!)));
         throw ResultGuard.NotInitialized();
     }
-
-    // ---------- AndThen / OrElse ----------
 
     /// <summary>Async <c>AndThen</c>: chains an async operation that can fail.</summary>
     /// <exception cref="InvalidOperationException">Thrown when the result is <c>default</c>.</exception>
@@ -100,8 +96,6 @@ public static class ResultAsyncExtensions
         throw ResultGuard.NotInitialized();
     }
 
-    // ---------- Inspect / InspectError ----------
-
     /// <summary>Async <c>Inspect</c>: runs <paramref name="action"/> on the value.</summary>
     [OverloadResolutionPriority(1)]
     public static ValueTask<Result<T, TError>> InspectAsync<T, TError>(this Result<T, TError> result, Func<T, ValueTask> action)
@@ -123,8 +117,6 @@ public static class ResultAsyncExtensions
     public static ValueTask<Result<T, TError>> InspectErrorAsync<T, TError>(this Result<T, TError> result, Func<TError, Task> action)
         where T : notnull where TError : notnull
         => result.IsError ? Returning(new ValueTask(action(result._error!)), result) : new(result);
-
-    // ---------- UnwrapOrElse / Match ----------
 
     /// <summary>Async <c>UnwrapOrElse</c>: returns the value, or computes one from the error.</summary>
     /// <exception cref="InvalidOperationException">Thrown when the result is <c>default</c>.</exception>
@@ -159,8 +151,6 @@ public static class ResultAsyncExtensions
     public static Task<TResult> MatchAsync<T, TError, TResult>(this Result<T, TError> result, Func<T, Task<TResult>> ok, Func<TError, Task<TResult>> error)
         where T : notnull where TError : notnull
         => result.Match(ok, error);
-
-    // ---------- Shared ----------
 
     private static ValueTask<Result<TNew, TError>> AsOk<TNew, TError>(ValueTask<TNew> pending)
         where TError : notnull where TNew : notnull

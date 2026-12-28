@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using RResult.Extensions.Functional.Results.Async;
 using RResult.Results;
 
 namespace RResult.Extensions.Functional.Results;
@@ -14,8 +15,6 @@ namespace RResult.Extensions.Functional.Results;
 /// </remarks>
 public static class TaskResultExtensions
 {
-    // ---------- Map ----------
-
     public static ValueTask<Result<TNew, TError>> MapAsync<T, TError, TNew>(this ValueTask<Result<T, TError>> task, Func<T, TNew> map)
         where T : notnull where TError : notnull where TNew : notnull
     {
@@ -56,8 +55,6 @@ public static class TaskResultExtensions
     public static ValueTask<Result<TNew, TError>> MapAsync<T, TError, TNew>(this Task<Result<T, TError>> task, Func<T, ValueTask<TNew>> map)
         where T : notnull where TError : notnull where TNew : notnull
         => new ValueTask<Result<T, TError>>(task).MapAsync(map);
-
-    // ---------- MapError ----------
 
     public static ValueTask<Result<T, TNewError>> MapErrorAsync<T, TError, TNewError>(this ValueTask<Result<T, TError>> task, Func<TError, TNewError> map)
         where T : notnull where TError : notnull where TNewError : notnull
@@ -100,8 +97,6 @@ public static class TaskResultExtensions
         where T : notnull where TError : notnull where TNewError : notnull
         => new ValueTask<Result<T, TError>>(task).MapErrorAsync(map);
 
-    // ---------- AndThen ----------
-
     public static ValueTask<Result<TNew, TError>> AndThenAsync<T, TError, TNew>(this ValueTask<Result<T, TError>> task, Func<T, Result<TNew, TError>> next)
         where T : notnull where TError : notnull where TNew : notnull
     {
@@ -142,8 +137,6 @@ public static class TaskResultExtensions
     public static ValueTask<Result<TNew, TError>> AndThenAsync<T, TError, TNew>(this Task<Result<T, TError>> task, Func<T, ValueTask<Result<TNew, TError>>> next)
         where T : notnull where TError : notnull where TNew : notnull
         => new ValueTask<Result<T, TError>>(task).AndThenAsync(next);
-
-    // ---------- OrElse ----------
 
     public static ValueTask<Result<T, TNewError>> OrElseAsync<T, TError, TNewError>(this ValueTask<Result<T, TError>> task, Func<TError, Result<T, TNewError>> recover)
         where T : notnull where TError : notnull where TNewError : notnull
@@ -186,8 +179,6 @@ public static class TaskResultExtensions
         where T : notnull where TError : notnull where TNewError : notnull
         => new ValueTask<Result<T, TError>>(task).OrElseAsync(recover);
 
-    // ---------- Inspect ----------
-
     public static ValueTask<Result<T, TError>> InspectAsync<T, TError>(this ValueTask<Result<T, TError>> task, Action<T> action)
         where T : notnull where TError : notnull
     {
@@ -229,8 +220,6 @@ public static class TaskResultExtensions
         where T : notnull where TError : notnull
         => new ValueTask<Result<T, TError>>(task).InspectAsync(action);
 
-    // ---------- InspectError ----------
-
     public static ValueTask<Result<T, TError>> InspectErrorAsync<T, TError>(this ValueTask<Result<T, TError>> task, Action<TError> action)
         where T : notnull where TError : notnull
     {
@@ -271,8 +260,6 @@ public static class TaskResultExtensions
     public static ValueTask<Result<T, TError>> InspectErrorAsync<T, TError>(this Task<Result<T, TError>> task, Func<TError, ValueTask> action)
         where T : notnull where TError : notnull
         => new ValueTask<Result<T, TError>>(task).InspectErrorAsync(action);
-
-    // ---------- UnwrapOr / UnwrapOrElse ----------
 
     public static ValueTask<T> UnwrapOrAsync<T, TError>(this ValueTask<Result<T, TError>> task, T defaultValue)
         where T : notnull where TError : notnull
@@ -327,8 +314,6 @@ public static class TaskResultExtensions
     public static ValueTask<T> UnwrapOrElseAsync<T, TError>(this Task<Result<T, TError>> task, Func<TError, ValueTask<T>> defaultValue)
         where T : notnull where TError : notnull
         => new ValueTask<Result<T, TError>>(task).UnwrapOrElseAsync(defaultValue);
-
-    // ---------- Match ----------
 
     public static ValueTask<TResult> MatchAsync<T, TError, TResult>(this ValueTask<Result<T, TError>> task, Func<T, TResult> ok, Func<TError, TResult> error)
         where T : notnull where TError : notnull

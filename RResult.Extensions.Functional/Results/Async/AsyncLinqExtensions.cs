@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using RResult.Results;
 
-namespace RResult.Extensions.Functional.Results;
+namespace RResult.Extensions.Functional.Results.Async;
 
 /// <summary>
 /// LINQ query syntax for async results; sources and steps may be <c>Task</c>, <c>ValueTask</c> or sync.
@@ -9,8 +9,6 @@ namespace RResult.Extensions.Functional.Results;
 /// </summary>
 public static class AsyncLinqExtensions
 {
-    // ---------- Select ----------
-
     public static ValueTask<Result<TNew, TError>> Select<T, TError, TNew>(this ValueTask<Result<T, TError>> task, Func<T, TNew> selector)
         where T : notnull where TError : notnull where TNew : notnull
         => task.MapAsync(selector);
@@ -18,8 +16,6 @@ public static class AsyncLinqExtensions
     public static ValueTask<Result<TNew, TError>> Select<T, TError, TNew>(this Task<Result<T, TError>> task, Func<T, TNew> selector)
         where T : notnull where TError : notnull where TNew : notnull
         => new ValueTask<Result<T, TError>>(task).MapAsync(selector);
-
-    // ---------- SelectMany: sync source, async next (shared core) ----------
 
     /// <summary>Sync source, async next step.</summary>
     [OverloadResolutionPriority(1)]
@@ -41,8 +37,6 @@ public static class AsyncLinqExtensions
         if (result.IsError) return new(Result<TNew, TError>.Error(result._error!));
         throw ResultGuard.NotInitialized();
     }
-
-    // ---------- SelectMany: async source ----------
 
     /// <summary>Async source, sync next step.</summary>
     public static ValueTask<Result<TNew, TError>> SelectMany<T, TError, TNext, TNew>(
@@ -93,8 +87,6 @@ public static class AsyncLinqExtensions
         this Task<Result<T, TError>> task, Func<T, ValueTask<Result<TNext, TError>>> next, Func<T, TNext, TNew> projector)
         where T : notnull where TError : notnull where TNext : notnull where TNew : notnull
         => new ValueTask<Result<T, TError>>(task).SelectMany(next, projector);
-
-    // ---------- Shared ----------
 
     private static ValueTask<Result<TNew, TError>> Project<T, TError, TNext, TNew>(
         T value, ValueTask<Result<TNext, TError>> pending, Func<T, TNext, TNew> projector)
