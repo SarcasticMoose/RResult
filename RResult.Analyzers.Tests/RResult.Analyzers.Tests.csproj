@@ -8,8 +8,7 @@
         <LangVersion>preview</LangVersion>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <IsPackable>false</IsPackable>
-        <!-- Compiler shipped with the current SDK: the NuGet Microsoft.CodeAnalysis packages available offline
-             predate C# unions, so test code using union patterns would not bind the way a real build does. -->
+        <!-- Use the SDK's Roslyn: the Microsoft.CodeAnalysis NuGet packages predate C# unions. -->
         <_SdkRoslynDir>$(RoslynTargetsPath)/bincore/</_SdkRoslynDir>
     </PropertyGroup>
 
