@@ -1,4 +1,5 @@
 using RResult.Extensions.Functional.Results;
+using RResult.Extensions.Functional.Results.Async;
 using RResult.Results;
 
 namespace RResult.Tests.ResultTests;
@@ -22,8 +23,6 @@ public class ValueTaskResultTests
     }
 
     private static async ValueTask NoOpLater() => await Task.Yield();
-
-    // MapAsync (ValueTask)
 
     [Test]
     public async Task MapAsync_ValueTask_CompletedAndAsync()
@@ -51,8 +50,6 @@ public class ValueTaskResultTests
             .Throws<InvalidOperationException>();
     }
 
-    // MapErrorAsync (ValueTask)
-
     [Test]
     public async Task MapErrorAsync_ValueTask_CompletedAndAsync()
     {
@@ -72,13 +69,11 @@ public class ValueTaskResultTests
             .Throws<InvalidOperationException>();
     }
 
-    // AndThenAsync / OrElseAsync (ValueTask)
-
     [Test]
     public async Task AndThenAsync_ValueTask_CompletedAndAsync()
     {
-        await Assert.That((await Ok(1).AndThenAsync(OkNow)).UnwrapOrThrow()).IsEqualTo(1);
-        await Assert.That((await Ok(1).AndThenAsync(OkLater)).UnwrapOrThrow()).IsEqualTo(1);
+        await Assert.That((await Ok(1).AndThenAsync(x => OkNow(x + 1))).UnwrapOrThrow()).IsEqualTo(2);
+        await Assert.That((await Ok(1).AndThenAsync(x => OkLater(x + 1))).UnwrapOrThrow()).IsEqualTo(2);
         await Assert.That((await Err("first").AndThenAsync(OkLater)).UnwrapErrorOrThrow().Message).IsEqualTo("first");
         await Assert.That((await Ok(1).AndThenAsync(_ => ErrLater("e"))).UnwrapErrorOrThrow().Message).IsEqualTo("e");
     }
@@ -118,8 +113,6 @@ public class ValueTaskResultTests
             .Throws<InvalidOperationException>();
     }
 
-    // InspectAsync / InspectErrorAsync (ValueTask)
-
     [Test]
     public async Task InspectAsync_ValueTask_CompletedAndAsync()
     {
@@ -145,8 +138,6 @@ public class ValueTaskResultTests
 
         await Assert.That(seen).IsSequenceEqualTo(["a", "b!"]);
     }
-
-    // UnwrapOrElseAsync / MatchAsync (ValueTask)
 
     [Test]
     public async Task UnwrapOrElseAsync_ValueTask_CompletedAndAsync()
@@ -177,8 +168,6 @@ public class ValueTaskResultTests
         await Assert.That(async () => await default(Result<int, TestBaseError>).MatchAsync(OkNowText, ErrNowText))
             .Throws<InvalidOperationException>();
     }
-
-    // AsyncResult.TryAsync
 
     [Test]
     public async Task TryAsync_ValueTaskFunc_CompletedAndAsync()
@@ -243,8 +232,6 @@ public class ValueTaskResultTests
                 ex => new TestBaseError(ex.Message)))
             .Throws<OperationCanceledException>();
     }
-
-    // AsyncResult.TraverseAsync
 
     [Test]
     public async Task TraverseAsync_ValueTask_AllOk_CompletedAndAsync()

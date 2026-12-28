@@ -10,8 +10,6 @@ public class EnumerationTests
     private static Result<int, TestBaseError> Ok(int value) => Result<int, TestBaseError>.Ok(value);
     private static Result<int, TestBaseError> Err() => Result<int, TestBaseError>.Error(new TestBaseError());
 
-    // Option foreach
-
     [Test]
     public async Task OptionForeach_Some_YieldsValueOnce()
     {
@@ -27,8 +25,6 @@ public class EnumerationTests
         foreach (var x in Option<int>.None) values.Add(x);
         await Assert.That(values).IsEmpty();
     }
-
-    // Result AsEnumerable
 
     [Test]
     public async Task ResultForeach_Ok_YieldsValueOnce()
@@ -47,18 +43,12 @@ public class EnumerationTests
     }
 
     [Test]
-    public async Task ResultAsEnumerable_LinqWorks()
-    {
-        await Assert.That(Ok(2).AsEnumerable().Select(x => x * 10).ToArray()).IsSequenceEqualTo([20]);
-    }
-
-    [Test]
     public async Task ResultAsEnumerable_Default_YieldsNothing()
     {
         await Assert.That(default(Result<int, TestBaseError>).AsEnumerable().ToArray()).IsEmpty();
     }
 
-    // AsSlice (span-returning code runs in sync helpers: spans cannot live across await)
+    // Spans cannot live across an await, so the AsSlice tests do span work in sync helpers.
 
     private static int[] SliceInt(Result<int, TestBaseError> r) => r.AsSlice().ToArray();
 

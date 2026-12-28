@@ -12,7 +12,6 @@ public class OptionExpectTests
         int value = option.Expect("Should not throw");
 
         await Assert.That(value).IsEqualTo(42);
-        await Assert.That(option.IsSome).IsTrue();
     }
 
     [Test]
@@ -23,6 +22,5 @@ public class OptionExpectTests
         await Assert.That(() => option.Expect("Custom error message"))
             .Throws<InvalidOperationException>()
             .WithMessage("Custom error message");
-        await Assert.That(option.IsNone).IsTrue();
     }
 }

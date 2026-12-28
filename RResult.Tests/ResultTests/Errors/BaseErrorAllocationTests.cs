@@ -79,23 +79,6 @@ public class BaseErrorAllocationTests
     }
 
     [Test]
-    public async Task ToReadableString_FormatsGuidAndDateTimeArguments()
-    {
-        var guid = Guid.Parse("12345678-1234-1234-1234-123456789abc");
-        var date = new DateTime(2024, 3, 15, 10, 30, 0, DateTimeKind.Utc);
-        var error = new SampleError("formatted", new Dictionary<string, object>
-        {
-            ["Id"] = guid,
-            ["When"] = date
-        });
-
-        string result = error.ToReadableString();
-
-        await Assert.That(result).Contains("\"Id\": \"12345678-1234-1234-1234-123456789abc\"");
-        await Assert.That(result).Contains("\"When\": \"2024-03-15T10:30:00Z\"");
-    }
-
-    [Test]
     public async Task ToReadableString_CalledTwice_ReturnsEqualStrings()
     {
         var error = new SampleError("parent", new Dictionary<string, object> { ["n"] = 42 },

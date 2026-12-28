@@ -1,4 +1,5 @@
 using RResult.Extensions.Functional.Results;
+using RResult.Extensions.Functional.Results.Async;
 using RResult.Results;
 
 namespace RResult.Tests.ResultTests;
@@ -25,8 +26,6 @@ public class AsyncTests
         await Task.Yield();
         return value * 2;
     }
-
-    // Result + async callback
 
     [Test]
     public async Task MapAsync_OnResult()
@@ -74,8 +73,6 @@ public class AsyncTests
         await Assert.That(async () => await default(Result<int, TestBaseError>).MapAsync(DoubleAsync))
             .Throws<InvalidOperationException>();
     }
-
-    // Task<Result> pipelines
 
     [Test]
     public async Task Pipeline_MixesSyncAndAsyncCallbacks()
@@ -126,8 +123,6 @@ public class AsyncTests
         await Assert.That(await OkAsync(2).MatchAsync(x => Task.FromResult(x * 3), _ => Task.FromResult(0))).IsEqualTo(6);
     }
 
-    // Helpers
-
     [Test]
     public async Task TryAsync_CatchesException_ButRethrowsCancellation()
     {
@@ -154,8 +149,6 @@ public class AsyncTests
         await Assert.That(err.UnwrapErrorOrThrow().Message).IsEqualTo("four");
         await Assert.That(processed).IsSequenceEqualTo([1, 2, 3, 4]);
     }
-
-    // LINQ query syntax
 
     [Test]
     public async Task Linq_AsyncSourceAsyncStep()

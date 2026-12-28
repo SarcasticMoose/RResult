@@ -1,4 +1,5 @@
 using RResult.Extensions.Functional.Results;
+using RResult.Extensions.Functional.Results.Async;
 using RResult.Options;
 using RResult.Results;
 
@@ -11,8 +12,6 @@ public class FunctionalTests
 
     private static Result<int, TestBaseError> Parse(string s) =>
         int.TryParse(s, out var i) ? Ok(i) : Err(s);
-
-    // Ok() / Error()
 
     [Test]
     public async Task Ok_ReturnsSomeOnSuccess_NoneOnError()
@@ -28,8 +27,6 @@ public class FunctionalTests
         await Assert.That(Err("x").Error().UnwrapOrThrow().Message).IsEqualTo("x");
         await Assert.That(Ok(1).Error().IsNone).IsTrue();
     }
-
-    // Map family
 
     [Test]
     public async Task Map_TransformsValue_AndPassesErrorThrough()
@@ -60,8 +57,6 @@ public class FunctionalTests
     {
         await Assert.That(Ok(1).MapError(e => new NewTypeError(e.Message)).UnwrapOrThrow()).IsEqualTo(1);
     }
-
-    // Chaining
 
     [Test]
     public async Task AndThen_ChainsOnSuccess_AndShortCircuitsOnError()
@@ -104,8 +99,6 @@ public class FunctionalTests
         await Assert.That(nestedOuterErr.Flatten().UnwrapErrorOrThrow().Message).IsEqualTo("outer");
     }
 
-    // Unwrap family
-
     [Test]
     public async Task UnwrapOrThrow_And_Expect_ThrowOnError()
     {
@@ -131,8 +124,8 @@ public class FunctionalTests
     [Test]
     public async Task UnwrapOr_UnwrapOrElse_UnwrapOrDefault()
     {
-        await Assert.That(Ok(1).UnwrapOr(0)).IsEqualTo(1);
-        await Assert.That(Err().UnwrapOr(0)).IsEqualTo(0);
+        await Assert.That(Ok(1).UnwrapOr(-1)).IsEqualTo(1);
+        await Assert.That(Err().UnwrapOr(-1)).IsEqualTo(-1);
         await Assert.That(Err("abcd").UnwrapOrElse(e => e.Message.Length)).IsEqualTo(4);
         await Assert.That(Err().UnwrapOrDefault()).IsEqualTo(0);
         await Assert.That(Result<string, TestBaseError>.Error(new TestBaseError()).UnwrapOrDefault()).IsNull();
@@ -147,8 +140,6 @@ public class FunctionalTests
         await Assert.That(() => result.AndThen(Ok)).Throws<InvalidOperationException>();
         await Assert.That(() => result.UnwrapOr(0)).Throws<InvalidOperationException>();
     }
-
-    // Queries and inspection
 
     [Test]
     public async Task IsOkAnd_IsErrorAnd()
@@ -171,8 +162,6 @@ public class FunctionalTests
         await Assert.That(seen).IsSequenceEqualTo(["ok 1", "err x"]);
     }
 
-    // Conversions
-
     [Test]
     public async Task Transpose_ResultOfOption()
     {
@@ -194,15 +183,6 @@ public class FunctionalTests
     }
 
     [Test]
-    public async Task AsEnumerable_YieldsValueOnlyOnSuccess()
-    {
-        await Assert.That(Ok(1).AsEnumerable()).IsSequenceEqualTo([1]);
-        await Assert.That(Err().AsEnumerable()).IsEmpty();
-    }
-
-    // Collections
-
-    [Test]
     public async Task Sequence_CollectsValues_OrReturnsFirstError()
     {
         await Assert.That(new[] { Ok(1), Ok(2), Ok(3) }.Sequence().UnwrapOrThrow()).IsSequenceEqualTo([1, 2, 3]);
@@ -221,8 +201,6 @@ public class FunctionalTests
         await Assert.That(processed).IsSequenceEqualTo(["1", "x"]);
     }
 
-    // LINQ
-
     [Test]
     public async Task QuerySyntax_CombinesResults()
     {
@@ -237,8 +215,6 @@ public class FunctionalTests
         await Assert.That(sum.UnwrapOrThrow()).IsEqualTo(3);
         await Assert.That(failed.UnwrapErrorOrThrow().Message).IsEqualTo("oops");
     }
-
-    // Try
 
     [Test]
     public async Task Try_CatchesExceptionAsError()

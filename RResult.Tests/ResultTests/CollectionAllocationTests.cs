@@ -1,4 +1,5 @@
 using RResult.Extensions.Functional.Results;
+using RResult.Extensions.Functional.Results.Async;
 using RResult.Results;
 
 namespace RResult.Tests.ResultTests;
@@ -8,6 +9,12 @@ public class CollectionAllocationTests
     private static Result<int, TestBaseError> Ok(int value) => Result<int, TestBaseError>.Ok(value);
     private static Result<int, TestBaseError> Err(string message = "e") => Result<int, TestBaseError>.Error(new TestBaseError(message));
     private static Result<int, TestBaseError> Parse(string s) => int.TryParse(s, out var i) ? Ok(i) : Err(s);
+
+    // An iterator hides its length (TryGetNonEnumeratedCount is false), unlike Range(...).Select(...).
+    private static IEnumerable<T> Lazy<T>(IEnumerable<T> items)
+    {
+        foreach (var item in items) yield return item;
+    }
 
     [Test]
     public async Task Traverse_List_CollectsValues()
@@ -31,19 +38,28 @@ public class CollectionAllocationTests
     }
 
     [Test]
-    public async Task Traverse_LazyEnumerable_GrowsPoolBuffer()
+    public async Task Sequence_CountKnownEnumerable_CollectsValuesOrFirstError()
     {
-        var lazy = Enumerable.Range(0, 100).Select(i => Ok(i * 2));
-        var values = lazy.Sequence().UnwrapOrThrow();
-        await Assert.That(values.Length).IsEqualTo(100);
-        await Assert.That(values[99]).IsEqualTo(198);
-        await Assert.That(values).IsSequenceEqualTo(Enumerable.Range(0, 100).Select(i => i * 2));
+        var ok = Enumerable.Range(0, 3).Select(i => Ok(i * 2));
+        var failing = Enumerable.Range(0, 3).Select(i => i == 1 ? Err("one") : Ok(i));
+
+        await Assert.That(ok.Sequence().UnwrapOrThrow()).IsSequenceEqualTo([0, 2, 4]);
+        await Assert.That(failing.Sequence().UnwrapErrorOrThrow().Message).IsEqualTo("one");
     }
 
     [Test]
-    public async Task Traverse_LazyEnumerable_ErrorAfterGrowth_ReturnsError()
+    public async Task Sequence_LazyEnumerable_CollectsMoreValuesThanTheInitialBuffer()
     {
-        var lazy = Enumerable.Range(0, 40).Select(i => i == 35 ? Err("late") : Ok(i));
+        var lazy = Lazy(Enumerable.Range(0, 100).Select(i => Ok(i * 2)));
+
+        await Assert.That(lazy.Sequence().UnwrapOrThrow()).IsSequenceEqualTo(Enumerable.Range(0, 100).Select(i => i * 2));
+    }
+
+    [Test]
+    public async Task Sequence_LazyEnumerable_ErrorAfterBufferGrowth_ReturnsError()
+    {
+        var lazy = Lazy(Enumerable.Range(0, 40).Select(i => i == 35 ? Err("late") : Ok(i)));
+
         await Assert.That(lazy.Sequence().UnwrapErrorOrThrow().Message).IsEqualTo("late");
     }
 
@@ -61,6 +77,7 @@ public class CollectionAllocationTests
     {
         await Assert.That(new List<string>().Traverse(Parse).UnwrapOrThrow()).IsEmpty();
         await Assert.That(Enumerable.Empty<string>().Select(s => s).Traverse(Parse).UnwrapOrThrow()).IsEmpty();
+        await Assert.That(Lazy(Array.Empty<string>()).Traverse(Parse).UnwrapOrThrow()).IsEmpty();
     }
 
     [Test]
@@ -74,7 +91,12 @@ public class CollectionAllocationTests
         await Assert.That(calls).IsEqualTo(2);
 
         calls = 0;
-        result = Enumerable.Range(0, 5).Select(i => i.ToString()).Select(s => s == "1" ? "x" : s).Traverse(Step);
+        result = Enumerable.Range(0, 5).Select(i => i == 1 ? "x" : i.ToString()).Traverse(Step);
+        await Assert.That(result.IsError).IsTrue();
+        await Assert.That(calls).IsEqualTo(2);
+
+        calls = 0;
+        result = Lazy(["1", "x", "3"]).Traverse(Step);
         await Assert.That(result.IsError).IsTrue();
         await Assert.That(calls).IsEqualTo(2);
     }
@@ -125,19 +147,7 @@ public class CollectionAllocationTests
     public async Task Select_Works_AndDefaultThrows()
     {
         await Assert.That(Ok(2).Select(x => x + 1).UnwrapOrThrow()).IsEqualTo(3);
-        var threw = false;
-        try { _ = default(Result<int, TestBaseError>).Select(x => x); }
-        catch (InvalidOperationException) { threw = true; }
-        await Assert.That(threw).IsTrue();
-    }
-
-    [Test]
-    public async Task LinqQuery_SelectMany_CombinesValues()
-    {
-        var result = from a in Ok(1)
-                     from b in Ok(2)
-                     select a + b;
-        await Assert.That(result.UnwrapOrThrow()).IsEqualTo(3);
+        await Assert.That(() => default(Result<int, TestBaseError>).Select(x => x)).Throws<InvalidOperationException>();
     }
 
     [Test]
@@ -149,15 +159,6 @@ public class CollectionAllocationTests
                      select a + b;
         await Assert.That(result.UnwrapErrorOrThrow().Message).IsEqualTo("first");
         await Assert.That(calls.Count).IsEqualTo(0);
-    }
-
-    [Test]
-    public async Task LinqQuery_SelectMany_InnerError_Propagates()
-    {
-        var result = from a in Ok(1)
-                     from b in Err("inner")
-                     select a + b;
-        await Assert.That(result.UnwrapErrorOrThrow().Message).IsEqualTo("inner");
     }
 
     private static Result<int, TestBaseError> Track(List<int> calls)

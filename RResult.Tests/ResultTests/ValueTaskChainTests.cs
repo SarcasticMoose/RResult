@@ -1,4 +1,5 @@
 using RResult.Extensions.Functional.Results;
+using RResult.Extensions.Functional.Results.Async;
 using RResult.Results;
 
 namespace RResult.Tests.ResultTests;
@@ -47,9 +48,7 @@ public class ValueTaskChainTests
     [Test]
     public async Task ValueTaskCallbacks_AreUsed()
     {
-        var result = await CompletedOk(5)
-            .MapAsync(x => new ValueTask<int>(x * 2))
-            .MapErrorAsync(e => new ValueTask<TestBaseError>(e));
+        var result = await CompletedOk(5).MapAsync(x => new ValueTask<int>(x * 2));
 
         await Assert.That(result.UnwrapOrThrow()).IsEqualTo(10);
     }
@@ -123,8 +122,7 @@ public class ValueTaskChainTests
     {
         var task = ValueTask.FromResult(default(Result<int, TestBaseError>)).MapAsync(x => x);
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(async () => await task);
-        await Assert.That(exception).IsNotNull();
+        await Assert.That(async () => await task).Throws<InvalidOperationException>();
     }
 
     [Test]

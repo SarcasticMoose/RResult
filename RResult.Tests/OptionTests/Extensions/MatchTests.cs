@@ -12,7 +12,6 @@ public class MatchTests
             ok => ok.ToString(),
             () => "Nothing");
 
-        await Assert.That(option.IsSome).IsTrue();
         await Assert.That(value).IsEqualTo("42");
     }
 
@@ -24,7 +23,6 @@ public class MatchTests
             ok => ok.ToString(),
             () => "Nothing");
 
-        await Assert.That(option.IsNone).IsTrue();
         await Assert.That(value).IsEqualTo("Nothing");
     }
 }
