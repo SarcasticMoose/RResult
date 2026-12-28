@@ -51,8 +51,8 @@ jobs:
 
       - name: Build and test
         run: |
-          dotnet build RResult.slnx -c Release
-          dotnet test --solution RResult.slnx -c Release --no-build
+          dotnet build RResults.slnx -c Release
+          dotnet test --solution RResults.slnx -c Release --no-build
 
       - name: Update changelog, commit and tag
         env:
@@ -97,7 +97,7 @@ jobs:
 
       - name: Pack
         run: >
-          dotnet pack RResult.slnx -c Release
+          dotnet pack RResults.slnx -c Release
           -p:Version=${VERSION#v}
           -p:IncludeSymbols=true -p:SymbolPackageFormat=snupkg
           -o artifacts

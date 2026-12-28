@@ -29,11 +29,11 @@ jobs:
           global-json-file: global.json
 
       - name: Build
-        run: dotnet build RResult.slnx -c Release
+        run: dotnet build RResults.slnx -c Release
 
       - name: Test with coverage
         run: >
-          dotnet test --solution RResult.slnx -c Release --no-build
+          dotnet test --solution RResults.slnx -c Release --no-build
           --coverage --coverage-output-format cobertura
           --results-directory ${{ github.workspace }}/TestResults
 
@@ -47,7 +47,7 @@ jobs:
           -targetdir:coverage
           "-reporttypes:Html;JsonSummary;MarkdownSummaryGithub;Cobertura"
           "-assemblyfilters:-*.Tests"
-          "-title:RResult coverage"
+          "-title:RResults coverage"
 
       - name: Add coverage summary to job
         run: cat coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
