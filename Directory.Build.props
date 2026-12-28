@@ -1,0 +1,26 @@
+<Project>
+    <PropertyGroup>
+        <Authors>SarcasticMoose</Authors>
+        <Copyright>Copyright © 2025-$([System.DateTime]::UtcNow.Year) SarcasticMoose</Copyright>
+        <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/SarcasticMoose/RResults</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/SarcasticMoose/RResults</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageTags>result;option;rust;functional;error-handling;union</PackageTags>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    </PropertyGroup>
+
+    <!-- A project's own README.md wins; otherwise the repository README is packed. -->
+    <ItemGroup Condition="'$(IsPackable)' != 'false'">
+        <None Condition="Exists('$(MSBuildProjectDirectory)/README.md')" Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="/" Visible="false" />
+        <None Condition="!Exists('$(MSBuildProjectDirectory)/README.md')" Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" Visible="false" />
+    </ItemGroup>
+
+</Project>
