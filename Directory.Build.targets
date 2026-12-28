@@ -1,0 +1,29 @@
+<Project>
+    <PropertyGroup>
+        <GetPackageVersionDependsOn>$(GetPackageVersionDependsOn);SetVersionFromGitTag</GetPackageVersionDependsOn>
+    </PropertyGroup>
+
+    <Target Name="SetVersionFromGitTag"
+            BeforeTargets="GetAssemblyVersion;_GetOutputItemsFromPack;GenerateNuspec"
+            Condition="'$(_VersionFromCommandLine)' != 'true'">
+        <Exec Command="git describe --tags --abbrev=0 --match &quot;v[0-9]*.[0-9]*.[0-9]*&quot;"
+              WorkingDirectory="$(MSBuildThisFileDirectory)"
+              ConsoleToMSBuild="true"
+              IgnoreExitCode="true"
+              EchoOff="true"
+              StandardOutputImportance="low"
+              StandardErrorImportance="low">
+            <Output TaskParameter="ConsoleOutput" PropertyName="_GitVersionTag" />
+            <Output TaskParameter="ExitCode" PropertyName="_GitDescribeExitCode" />
+        </Exec>
+
+        <PropertyGroup>
+            <VersionPrefix Condition="'$(_GitDescribeExitCode)' == '0'">$(_GitVersionTag.Trim().TrimStart('v'))</VersionPrefix>
+            <VersionPrefix Condition="'$(_GitDescribeExitCode)' != '0'">0.0.0</VersionPrefix>
+            <VersionSuffix Condition="'$(Configuration)' == 'Debug' And '$(VersionSuffix)' == ''">dev.$([System.DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))</VersionSuffix>
+            <Version>$(VersionPrefix)</Version>
+            <Version Condition="'$(VersionSuffix)' != ''">$(VersionPrefix)-$(VersionSuffix)</Version>
+            <PackageVersion>$(Version)</PackageVersion>
+        </PropertyGroup>
+    </Target>
+</Project>

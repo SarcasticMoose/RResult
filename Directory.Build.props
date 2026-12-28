@@ -11,6 +11,12 @@
         <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     </PropertyGroup>
 
+    <!-- Version is computed from the latest vX.Y.Z git tag in Directory.Build.targets.
+         Version is only set this early when passed on the command line (-p:Version=..., as the release pipeline does); that wins. -->
+    <PropertyGroup>
+        <_VersionFromCommandLine Condition="'$(Version)' != ''">true</_VersionFromCommandLine>
+    </PropertyGroup>
+
     <PropertyGroup>
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
         <EmbedUntrackedSources>true</EmbedUntrackedSources>
