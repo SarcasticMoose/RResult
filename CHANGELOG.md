@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [1.0.1](https://github.com/SarcasticMoose/RResults/compare/v1.0.0..v1.0.1) - 2026-12-28
+
+### Build
+
+- set PackageIcon for NuGet packages - ([21ceeb4](https://github.com/SarcasticMoose/RResults/commit/21ceeb41f158900f1a7a603b670b050de34df48b)) - SarcasticMoose
+
+### Documentation
+
+- add NuGet badges to README - ([a1967ef](https://github.com/SarcasticMoose/RResults/commit/a1967efa0a2a8581ec9abc5d65e67efc3879f4ed)) - SarcasticMoose
+
+### Miscellaneous Chores
+
+- **(assets)** add package logo - ([7c115d6](https://github.com/SarcasticMoose/RResults/commit/7c115d6fa44164cca09fae7fc5edb5a8991a5c49)) - SarcasticMoose
+
+---
 ## [1.0.0] - 2026-12-28
 
 ### Bug Fixes
