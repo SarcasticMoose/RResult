@@ -3,7 +3,7 @@
 Rust-style combinators for `Option<T>` and `Result<T, TError>` from [RResult](../RResult/README.md). Each method's XML docs name the Rust function it mirrors.
 
 ```bash
-dotnet add package RResult.Extensions.Functional
+dotnet add package RResults.Extensions.Functional
 ```
 
 ## Result

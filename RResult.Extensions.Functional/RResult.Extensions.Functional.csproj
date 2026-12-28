@@ -6,6 +6,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IsAotCompatible>true</IsAotCompatible>
+        <PackageId>RResults.Extensions.Functional</PackageId>
         <Description>Rust-style combinators (Map, AndThen, OkOr, Sequence, async pipelines and more) for RResult Option&lt;T&gt; and Result&lt;T, TError&gt;.</Description>
     </PropertyGroup>
 
