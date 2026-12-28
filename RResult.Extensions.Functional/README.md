@@ -1,6 +1,6 @@
 # RResult.Extensions.Functional
 
-Rust-style combinators for `Option<T>` and `Result<T, TError>` from [RResult](../README.md). Each method's XML docs name the Rust function it mirrors.
+Rust-style combinators for `Option<T>` and `Result<T, TError>` from [RResult](../RResult/README.md). Each method's XML docs name the Rust function it mirrors.
 
 ```bash
 dotnet add package RResult.Extensions.Functional
@@ -33,7 +33,7 @@ Methods that need an `Ok` or `Err` throw `InvalidOperationException` when called
 
 ### LINQ query syntax
 
-C# has no `?` operator, but query syntax gets close. The first error short-circuits the rest:
+C# has no equivalent of Rust's `?` operator, but query syntax gets close. The first error short-circuits the rest:
 
 ```csharp
 var sum = from a in Parse("1")
@@ -53,7 +53,7 @@ var result = Result.Try(
 
 ## Async
 
-The same namespace has async versions for `Result`. `MapAsync`, `MapErrorAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `InspectErrorAsync`, `UnwrapOrElseAsync` and `MatchAsync` work on a `Result` with async callbacks. They also work on a `Task<Result>` with sync or async callbacks, along with `UnwrapOrAsync`, so you can chain them without awaiting each step:
+The same namespace has async versions for `Result`. `MapAsync`, `MapErrorAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `InspectErrorAsync`, `UnwrapOrElseAsync` and `MatchAsync` take async callbacks on a `Result`, and sync or async callbacks on a `Task<Result>`. `UnwrapOrAsync` also works on a `Task<Result>`. You can chain these calls without awaiting each step:
 
 ```csharp
 var name = await AsyncResult.TryAsync(
