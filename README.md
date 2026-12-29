@@ -20,10 +20,12 @@ Rust-style `Option<T>` and `Result<T, TError>` types for C#, built on C# unions.
 |---|---|---|---|
 | `RResults` | [![NuGet](https://img.shields.io/nuget/v/RResults)](https://www.nuget.org/packages/RResults) | `Option<T>`, `Result<T, TError>`, errors and analyzers | [README](src/RResults/README.md) |
 | `RResults.Extensions.Functional` | [![NuGet](https://img.shields.io/nuget/v/RResults.Extensions.Functional)](https://www.nuget.org/packages/RResults.Extensions.Functional) | Rust-style combinators (`Map`, `AndThen`, `UnwrapOr`, …), sync and async | [README](src/RResults.Extensions.Functional/README.md) |
+| `RResults.Extensions.AspNetCore` | [![NuGet](https://img.shields.io/nuget/v/RResults.Extensions.AspNetCore)](https://www.nuget.org/packages/RResults.Extensions.AspNetCore) | Typed HTTP results and RFC 9457 problem details | [README](src/RResults.Extensions.AspNetCore/README.md) |
 
 ```bash
 dotnet add package RResults
 dotnet add package RResults.Extensions.Functional
+dotnet add package RResults.Extensions.AspNetCore
 ```
 
 ## License

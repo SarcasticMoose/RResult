@@ -1,11 +1,13 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/RResults.Analyzers/RResults.Analyzers.csproj" />
+    <Project Path="src/RResults.Extensions.AspNetCore/RResults.Extensions.AspNetCore.csproj" />
     <Project Path="src/RResults.Extensions.Functional/RResults.Extensions.Functional.csproj" />
     <Project Path="src/RResults/RResults.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RResults.Analyzers.Tests/RResults.Analyzers.Tests.csproj" />
+    <Project Path="tests/RResults.Extensions.AspNetCore.Tests/RResults.Extensions.AspNetCore.Tests.csproj" />
     <Project Path="tests/RResults.Tests/RResults.Tests.csproj" />
   </Folder>
 </Solution>
