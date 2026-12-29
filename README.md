@@ -12,7 +12,7 @@ Rust-style `Option<T>` and `Result<T, TError>` types for C#, built on C# unions.
 
 ## Requirements
 
-.NET 11 with `<LangVersion>preview</LangVersion>` (needed for union types).
+.NET 11 (C# 15).
 
 ## Packages
 
