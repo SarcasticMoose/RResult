@@ -1,7 +1,11 @@
 <Solution>
-  <Project Path="RResults.Analyzers.Tests/RResults.Analyzers.Tests.csproj" />
-  <Project Path="RResults.Analyzers/RResults.Analyzers.csproj" />
-  <Project Path="RResults.Extensions.Functional/RResults.Extensions.Functional.csproj" />
-  <Project Path="RResults.Tests/RResults.Tests.csproj" />
-  <Project Path="RResults/RResults.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/RResults.Analyzers/RResults.Analyzers.csproj" />
+    <Project Path="src/RResults.Extensions.Functional/RResults.Extensions.Functional.csproj" />
+    <Project Path="src/RResults/RResults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RResults.Analyzers.Tests/RResults.Analyzers.Tests.csproj" />
+    <Project Path="tests/RResults.Tests/RResults.Tests.csproj" />
+  </Folder>
 </Solution>

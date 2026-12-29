@@ -22,8 +22,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\RResults.Extensions.Functional\RResults.Extensions.Functional.csproj" />
-        <ProjectReference Include="..\RResults.Analyzers\RResults.Analyzers.csproj" />
+        <ProjectReference Include="..\..\src\RResults.Extensions.Functional\RResults.Extensions.Functional.csproj" />
+        <ProjectReference Include="..\..\src\RResults.Analyzers\RResults.Analyzers.csproj" />
     </ItemGroup>
 
 </Project>

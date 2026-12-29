@@ -18,8 +18,8 @@ Rust-style `Option<T>` and `Result<T, TError>` types for C#, built on C# unions.
 
 | Package | Version | Description | Docs |
 |---|---|---|---|
-| `RResults` | [![NuGet](https://img.shields.io/nuget/v/RResults)](https://www.nuget.org/packages/RResults) | `Option<T>`, `Result<T, TError>`, errors and analyzers | [README](RResults/README.md) |
-| `RResults.Extensions.Functional` | [![NuGet](https://img.shields.io/nuget/v/RResults.Extensions.Functional)](https://www.nuget.org/packages/RResults.Extensions.Functional) | Rust-style combinators (`Map`, `AndThen`, `UnwrapOr`, …), sync and async | [README](RResults.Extensions.Functional/README.md) |
+| `RResults` | [![NuGet](https://img.shields.io/nuget/v/RResults)](https://www.nuget.org/packages/RResults) | `Option<T>`, `Result<T, TError>`, errors and analyzers | [README](src/RResults/README.md) |
+| `RResults.Extensions.Functional` | [![NuGet](https://img.shields.io/nuget/v/RResults.Extensions.Functional)](https://www.nuget.org/packages/RResults.Extensions.Functional) | Rust-style combinators (`Map`, `AndThen`, `UnwrapOr`, …), sync and async | [README](src/RResults.Extensions.Functional/README.md) |
 
 ```bash
 dotnet add package RResults
