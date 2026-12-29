@@ -18,9 +18,22 @@
         </Exec>
 
         <PropertyGroup>
-            <VersionPrefix Condition="'$(_GitDescribeExitCode)' == '0'">$(_GitVersionTag.Trim().TrimStart('v'))</VersionPrefix>
-            <VersionPrefix Condition="'$(_GitDescribeExitCode)' != '0'">0.0.0</VersionPrefix>
+            <_TagVersion Condition="'$(_GitDescribeExitCode)' == '0'">$(_GitVersionTag.Trim().TrimStart('v'))</_TagVersion>
+            <_TagVersion Condition="'$(_GitDescribeExitCode)' != '0'">0.0.0</_TagVersion>
             <VersionSuffix Condition="'$(Configuration)' == 'Debug' And '$(VersionSuffix)' == ''">dev.$([System.DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))</VersionSuffix>
+            <VersionPrefix>$(_TagVersion)</VersionPrefix>
+        </PropertyGroup>
+
+        <!-- A prerelease sorts below its release (1.0.1-dev < 1.0.1), so a prerelease built after tag vX.Y.Z
+             is versioned X.Y.(Z+1)-suffix: it then ranks above the last release. -->
+        <PropertyGroup Condition="'$(VersionSuffix)' != ''">
+            <_TagMajor>$([System.Version]::Parse('$(_TagVersion)').Major)</_TagMajor>
+            <_TagMinor>$([System.Version]::Parse('$(_TagVersion)').Minor)</_TagMinor>
+            <_TagPatch>$([System.Version]::Parse('$(_TagVersion)').Build)</_TagPatch>
+            <VersionPrefix>$(_TagMajor).$(_TagMinor).$([MSBuild]::Add($(_TagPatch), 1))</VersionPrefix>
+        </PropertyGroup>
+
+        <PropertyGroup>
             <Version>$(VersionPrefix)</Version>
             <Version Condition="'$(VersionSuffix)' != ''">$(VersionPrefix)-$(VersionSuffix)</Version>
             <PackageVersion>$(Version)</PackageVersion>
