@@ -3,6 +3,33 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [2.0.0](https://github.com/SarcasticMoose/RResults/compare/v1.0.1..v2.0.0) - 2026-12-29
+
+### Build
+
+- version prereleases above the last tag - ([73b068b](https://github.com/SarcasticMoose/RResults/commit/73b068b29f9baedce8daeff18a81f49923bd7f99)) - SarcasticMoose
+- use stable C# 15 instead of preview - ([82d0023](https://github.com/SarcasticMoose/RResults/commit/82d002313e727c8eb349409fdee66109d5d3100c)) - SarcasticMoose
+
+### CI
+
+- build RResults.slnx - ([1f48dd6](https://github.com/SarcasticMoose/RResults/commit/1f48dd6e8173e0e9ca228388c34f1bc3f859b433)) - SarcasticMoose
+
+### Documentation
+
+- add logo to README - ([8373194](https://github.com/SarcasticMoose/RResults/commit/837319405ce42a2ca4033cf40b6e03814010ec7e)) - SarcasticMoose
+- update README links after RResults rename - ([beb76ba](https://github.com/SarcasticMoose/RResults/commit/beb76ba1805812e23b5b11dc691ef29d87f9971a)) - SarcasticMoose
+
+### Features
+
+- add aspnet core integration ([#13](https://github.com/SarcasticMoose/RResults/issues/13)) - ([d622a77](https://github.com/SarcasticMoose/RResults/commit/d622a770a2e4db2036491550848a1822af2c4b01)) - Jakub Tokarczyk
+
+### Refactoring
+
+- rename projects and folders to RResults - ([fa570e1](https://github.com/SarcasticMoose/RResults/commit/fa570e1cd9eba9951607ff5c8d591ebcc3670d57)) - SarcasticMoose
+-  [**breaking**]rename namespaces to RResults ([#12](https://github.com/SarcasticMoose/RResults/issues/12)) - ([454378c](https://github.com/SarcasticMoose/RResults/commit/454378ce59bb45127da48ffbdc25d0ecf74c50b3)) - Jakub Tokarczyk
+- move projects into src/ and tests/ - ([359d9fd](https://github.com/SarcasticMoose/RResults/commit/359d9fd41c51a95d260437ea9a5bef0148faa0b9)) - SarcasticMoose
+
+---
 ## [1.0.1](https://github.com/SarcasticMoose/RResults/compare/v1.0.0..v1.0.1) - 2026-12-28
 
 ### Build
