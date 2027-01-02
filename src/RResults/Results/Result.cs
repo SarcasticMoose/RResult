@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using RResults.Options;
+using RResults.Results.Errors;
 
 namespace RResults.Results;
 
@@ -78,6 +79,16 @@ public readonly struct Result<T, TError> : IResult<Result<T, TError>, T, TError>
         value = new Err<TError>(_error!);
         return _tag == ErrorTag;
     }
+
+    /// <summary>Returns the value, or throws on an error. Rust: <c>Result::unwrap</c>.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when the result is an error or <c>default</c>.</exception>
+    public T UnwrapOrThrow() => _tag switch
+    {
+        OkTag => _value!,
+        ErrorTag => throw new InvalidOperationException(
+            $"Called UnwrapOrThrow on an error: {(_error is IError e ? e.Message : _error!.ToString())}"),
+        _ => throw new InvalidOperationException("Result is not initialized")
+    };
 
     /// <exception cref="InvalidOperationException">Thrown when the result is <c>default</c>.</exception>
     public TResult Match<TResult>(

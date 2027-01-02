@@ -5,18 +5,6 @@ namespace RResults.Extensions.Functional.Results;
 
 public static class UnwrapExtensions
 {
-    /// <summary>The value, or throws. Rust: <c>Result::unwrap</c>.</summary>
-    /// <exception cref="InvalidOperationException">Thrown when the result is an error or <c>default</c>.</exception>
-    public static T UnwrapOrThrow<T, TError>(this Result<T, TError> result)
-        where T : notnull
-        where TError : notnull
-    {
-        if (result.IsOk) return result._value!;
-        if (result.IsError)
-            throw new InvalidOperationException($"Called UnwrapOrThrow on an error: {Describe(result._error!)}");
-        throw ResultGuard.NotInitialized();
-    }
-
     /// <summary>The value, or throws with <paramref name="message"/>. Rust: <c>Result::expect</c>.</summary>
     /// <exception cref="InvalidOperationException">Thrown when the result is an error or <c>default</c>.</exception>
     public static T Expect<T, TError>(this Result<T, TError> result, string message)
