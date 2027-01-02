@@ -1,0 +1,143 @@
+.footer {
+  position: relative;
+  padding: 3.5rem 0 1.5rem;
+  background: var(--rr-bg-deep);
+  font-family: var(--rr-font-mono);
+}
+
+/* Top edge as a row of dots, like the navbar */
+.footer::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--rr-dots) left center / 6px 4px repeat-x;
+}
+
+.inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 3rem;
+  max-width: var(--ifm-container-width-xl);
+  margin: 0 auto;
+  padding: 0 var(--ifm-spacing-horizontal);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.logo {
+  display: block;
+  width: 154px;
+  height: auto;
+}
+
+.tagline {
+  max-width: 240px;
+  margin: 0;
+  color: var(--rr-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.install {
+  margin: 0;
+  color: var(--rr-text-faint);
+  font-size: 0.76rem;
+}
+
+.dollar {
+  color: var(--rr-orange);
+}
+
+.groups {
+  display: flex;
+  gap: 4rem;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.groupTitle {
+  margin-bottom: 0.2rem;
+  color: var(--rr-text-faint);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.mark {
+  color: var(--rr-orange);
+}
+
+.link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  color: var(--rr-text-muted) !important;
+  font-size: 0.84rem;
+  text-decoration: none !important;
+  transition: color 0.15s;
+}
+
+.link:hover {
+  color: var(--rr-cream) !important;
+}
+
+.external {
+  color: var(--rr-text-faint);
+  font-size: 0.75rem;
+  transition: color 0.15s, transform 0.15s;
+}
+
+.link:hover .external {
+  color: var(--rr-orange);
+  transform: translate(2px, -2px);
+}
+
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--ifm-container-width-xl);
+  margin: 2.75rem auto 0;
+  padding: 1.25rem var(--ifm-spacing-horizontal) 0;
+  position: relative;
+  color: var(--rr-text-faint);
+  font-size: 0.72rem;
+}
+
+.bottom::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--ifm-spacing-horizontal);
+  right: var(--ifm-spacing-horizontal);
+  height: 4px;
+  background: var(--rr-dots) left center / 6px 4px repeat-x;
+}
+
+@media (max-width: 768px) {
+  .inner {
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+
+  .groups {
+    flex-wrap: wrap;
+    gap: 2rem 2.75rem;
+  }
+
+  .bottom {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+}

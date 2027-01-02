@@ -1,0 +1,484 @@
+/* ─────────────────────────────────────────────
+   HOME
+   Colors come from the app icon (tokens in src/css/custom.css):
+   graphite background, cream for "Ok", orange for "Err".
+   Motif: the icon's split box, as a two-arm code panel.
+──────────────────────────────────────────── */
+
+.home {
+  position: relative;
+  padding: 4.5rem 0 5rem;
+  background-color: var(--rr-bg);
+  background-image: radial-gradient(rgba(245, 230, 216, 0.055) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: rgba(245, 230, 216, 0.78);
+  font-family: var(--rr-font-mono);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+}
+
+.home code {
+  font-family: var(--rr-font-mono);
+}
+
+/* ─────────────────────────────────────────────
+   INTRO
+──────────────────────────────────────────── */
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 3rem;
+}
+
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1.5rem;
+  font-size: 0.85rem;
+}
+.promptPath {
+  color: var(--rr-cream);
+}
+.promptSep {
+  color: rgba(245, 230, 216, 0.4);
+}
+.promptBranch {
+  color: var(--accent-secondary);
+}
+.cursor {
+  width: 0.55em;
+  height: 1.1em;
+  background: var(--rr-orange);
+  animation: blink 1.1s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.title {
+  margin: 0;
+  color: var(--rr-cream);
+  font-family: var(--rr-font-pixel);
+  font-size: clamp(2.6rem, 6.4vw, 5.4rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.titleAccent {
+  color: var(--rr-orange);
+}
+
+.introSide {
+  padding-bottom: 0.4rem;
+}
+
+.lead {
+  max-width: 34rem;
+  margin: 0 0 1.75rem;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: rgba(245, 230, 216, 0.65);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 3rem;
+  padding: 0 1.4rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.btnPrimary {
+  background: var(--rr-cream);
+  color: var(--rr-bg) !important;
+}
+.btnPrimary:hover {
+  background: var(--rr-orange);
+  color: var(--rr-cream) !important;
+}
+.btnPrimary span {
+  transition: transform 0.15s;
+}
+.btnPrimary:hover span {
+  transform: translateX(3px);
+}
+.btnGhost {
+  border-color: rgba(245, 230, 216, 0.25);
+  color: var(--rr-cream) !important;
+}
+.btnGhost:hover {
+  border-color: var(--rr-cream);
+  background: rgba(245, 230, 216, 0.04);
+}
+
+/* ─────────────────────────────────────────────
+   RESULT BOX (a compact code panel)
+──────────────────────────────────────────── */
+
+.demo {
+  overflow: hidden;
+  border: 1px solid rgba(245, 230, 216, 0.12);
+  border-radius: 6px;
+  background: rgba(23, 19, 16, 0.55);
+}
+
+.demoBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid rgba(245, 230, 216, 0.1);
+}
+
+/* Plain inline text, not flex: as flex items every token became its own box and
+   wrapped onto its own line once the presets squeezed the bar. */
+.codeLine {
+  flex: none;
+  color: rgba(245, 230, 216, 0.85);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.input {
+  min-width: 2.5ch;
+  box-sizing: content-box;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px dashed var(--rr-orange);
+  border-radius: 0;
+  background: rgba(224, 89, 42, 0.08);
+  color: #f2c4a2;
+  font: inherit;
+  outline: none;
+  caret-color: var(--rr-orange);
+}
+.input:focus {
+  border-bottom-style: solid;
+  background: rgba(224, 89, 42, 0.14);
+}
+
+.kw { color: var(--accent-light); }
+.fn { color: var(--accent-secondary); }
+.str { color: #f2c4a2; }
+.type { color: var(--rr-cream); font-weight: 600; }
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+}
+.presetsLabel {
+  margin-right: 0.2rem;
+  color: rgba(245, 230, 216, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.preset {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid rgba(245, 230, 216, 0.14);
+  border-radius: 3px;
+  background: transparent;
+  color: rgba(245, 230, 216, 0.6);
+  font: inherit;
+  white-space: pre;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.preset:hover {
+  border-color: rgba(245, 230, 216, 0.4);
+  color: var(--rr-cream);
+}
+.presetActive {
+  border-color: var(--rr-orange);
+  color: var(--rr-cream);
+}
+
+.box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.9rem 1.1rem;
+  opacity: 0.45;
+  transition: opacity 0.25s, background-color 0.25s;
+}
+.cell + .cell {
+  border-left: 1px solid rgba(245, 230, 216, 0.1);
+}
+.cellActive {
+  opacity: 1;
+}
+.cellOk.cellActive {
+  background-color: rgba(245, 230, 216, 0.03);
+}
+.cellErr.cellActive {
+  background-color: rgba(224, 89, 42, 0.06);
+}
+
+.cellHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+/* A single status LED: dim when the arm is not taken, glowing when it is */
+.led {
+  flex: none;
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(245, 230, 216, 0.25);
+  transition: background-color 0.25s, box-shadow 0.25s;
+}
+.cellOk.cellActive .led {
+  background: var(--rr-cream);
+  box-shadow: 0 0 6px rgba(245, 230, 216, 0.6);
+}
+.cellErr.cellActive .led {
+  background: var(--rr-orange);
+  box-shadow: 0 0 6px rgba(224, 89, 42, 0.7);
+}
+
+.cellLabel {
+  flex: none;
+  color: rgba(245, 230, 216, 0.5);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.cellErr .cellLabel {
+  color: rgba(238, 128, 82, 0.8);
+}
+
+.cellValue {
+  overflow: hidden;
+  margin-left: auto;
+  color: var(--rr-cream);
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cellErr .cellValue {
+  color: var(--rr-orange);
+}
+
+.cellCode {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: rgba(245, 230, 216, 0.55) !important;
+  font-size: 0.76rem !important;
+  overflow-wrap: anywhere;
+}
+
+/* ─────────────────────────────────────────────
+   STATUS LINE
+──────────────────────────────────────────── */
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -1rem 0 0;
+  font-size: 0.8rem;
+}
+.statusItem {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.2rem 1.1rem;
+  border-left: 1px dashed rgba(245, 230, 216, 0.15);
+}
+.statusItem:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.status dt {
+  color: rgba(245, 230, 216, 0.4);
+}
+.status dd {
+  margin: 0;
+  color: var(--rr-cream);
+}
+
+/* ─────────────────────────────────────────────
+   PACKAGES
+──────────────────────────────────────────── */
+
+.packages {
+  margin-top: 1.5rem;
+}
+
+.sectionTitle {
+  margin: 0 0 0.5rem;
+  color: rgba(245, 230, 216, 0.55);
+  font-family: var(--rr-font-mono);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.sectionMark {
+  color: var(--rr-orange);
+}
+
+.pkgList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pkg {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 1.15rem 0;
+  background: radial-gradient(circle, rgba(245, 230, 216, 0.22) 1.2px, transparent 1.6px) left bottom / 8px 8px repeat-x;
+}
+
+.pkgIndex {
+  color: rgba(245, 230, 216, 0.3);
+  font-family: var(--rr-font-pixel);
+  font-size: 1rem;
+}
+
+.pkgMain {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.pkgName {
+  color: var(--rr-cream) !important;
+  font-family: var(--rr-font-pixel);
+  font-size: 1.2rem;
+  text-decoration: none !important;
+  overflow-wrap: anywhere;
+  transition: color 0.15s;
+}
+.pkgName:hover {
+  color: var(--rr-orange) !important;
+}
+.pkgDesc {
+  color: rgba(245, 230, 216, 0.5);
+  font-size: 0.82rem;
+}
+
+.pkgCmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.55rem 0.5rem 0.85rem;
+  border: 1px solid rgba(245, 230, 216, 0.12);
+  border-radius: 4px;
+  background: rgba(23, 19, 16, 0.6);
+  color: rgba(245, 230, 216, 0.8);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.pkgCmd:hover {
+  border-color: rgba(224, 89, 42, 0.6);
+}
+.pkgCmd code {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: inherit !important;
+  font-size: inherit !important;
+  white-space: nowrap;
+}
+.pkgDollar {
+  color: var(--rr-orange);
+}
+.pkgCopy {
+  min-width: 4.2rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  background: rgba(245, 230, 216, 0.06);
+  color: rgba(245, 230, 216, 0.55);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ─────────────────────────────────────────────
+   RESPONSIVE / MOTION
+──────────────────────────────────────────── */
+
+@media (max-width: 996px) {
+  .home {
+    padding: 3rem 0 3.5rem;
+  }
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  .pkg {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+  .pkgCmd {
+    grid-column: 2;
+    justify-self: start;
+    max-width: 100%;
+  }
+  .pkgCmd code {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Phones: the two cells stack and the divider turns horizontal */
+@media (max-width: 700px) {
+  .box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cell + .cell {
+    border-top: 1px solid rgba(245, 230, 216, 0.1);
+    border-left: 0;
+  }
+  .status {
+    row-gap: 0.4rem;
+  }
+  .statusItem:nth-child(4) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}

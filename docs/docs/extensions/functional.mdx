@@ -1,0 +1,134 @@
+---
+sidebar_position: 1
+title: Functional
+sidebar_label: Functional
+description: Rust-style combinators, LINQ query syntax and async chaining for Option and Result.
+---
+
+# `RResults.Extensions.Functional`
+
+The core package gives you [`Option<T>`](../core-types/option.mdx) and [`Result<T, TError>`](../core-types/result.mdx) and a way to read them: pattern matching and `Match`. That is enough for one call, but a chain of fallible steps turns into nested `switch` expressions. This package adds the methods Rust uses to avoid that: you transform, chain and unwrap results in one expression, and errors skip the steps that don't apply to them.
+
+Each method's XML docs name the Rust function it mirrors, so `Map` is `Result::map`, `AndThen` is `Result::and_then`, and so on.
+
+```bash
+dotnet add package RResults.Extensions.Functional
+```
+
+## What it adds
+
+| Area | What you get |
+|---|---|
+| [Combinators](#combinators) | `Map`, `AndThen`, `MapError`, `OrElse`, `Inspect`, `UnwrapOr` and the rest of Rust's `Result` API |
+| [Query syntax](#query-syntax) | `from … in … select` over results, the closest C# gets to Rust's `?` |
+| [Code that throws](#code-that-throws) | `Result.Try` turns an exception into an error |
+| [Collections](#collections) | `Sequence` and `Traverse` turn many results into one |
+| [Async](#async) | `MapAsync`, `AndThenAsync`, … on `Task<Result>`, chained without awaiting each step |
+| [Option](#option) | `Expect`, `AsSlice`, `OkOr` and `OkOrElse` |
+
+## Combinators
+
+Combinators are extension methods in `RResults.Extensions.Functional.Results`. Most of them work on one case and pass the other through untouched: `Map` never sees an error, `MapError` never sees a value:
+
+```csharp
+using RResults.Extensions.Functional.Results;
+
+var ok = Result<int, string>.Ok(21);
+var err = Result<int, string>.Error("not a number");
+
+ok.Map(n => n * 2);             // Ok(42)
+err.Map(n => n * 2);            // Err("not a number"), the lambda never runs
+
+ok.MapError(e => e.ToUpper());  // Ok(21), the lambda never runs
+err.MapError(e => e.ToUpper()); // Err("NOT A NUMBER")
+
+ok.UnwrapOr(0);                 // 21
+err.UnwrapOr(0);                // 0
+```
+
+| Group | Methods | Use it to |
+|---|---|---|
+| Transform | `Map`, `MapError`, `MapOr`, `MapOrElse` | change the value or the error without leaving `Result` |
+| Chain | `AndThen`, `And`, `OrElse`, `Or`, `Flatten` | run the next step that can itself fail, or recover from an error |
+| Inspect | `Inspect`, `InspectError`, `IsOkAnd`, `IsErrorAnd` | look at the value or error, e.g. for logging, without changing it |
+| Unwrap | `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault`, `UnwrapOrThrow`, `Expect`, `UnwrapErrorOrThrow`, `ExpectError` | leave `Result` and get a plain value |
+| Convert | `Transpose`, `AsEnumerable` | swap `Result<Option<T>, E>` and `Option<Result<T, E>>`, or enumerate the value |
+
+Chained together, they read as a pipeline. The [Result page](../core-types/result.mdx#chaining-steps) walks through one step by step.
+
+:::note
+Methods that need an `Ok` or an `Err` throw `InvalidOperationException` when called on `default(Result<T, TError>)`, the same as `Match`.
+:::
+
+## Query syntax
+
+C# has no `?` operator, but LINQ query syntax gets close. Each `from` unwraps a result, and the first error ends the query:
+
+```csharp
+var sum = from a in Parse("1")
+          from b in Parse("2")
+          select a + b;              // Ok(3)
+
+var failed = from a in Parse("one")  // Err("not a number"): the query stops here
+             from b in Parse("2")    // never runs
+             select a + b;           // Err("not a number")
+```
+
+## Code that throws
+
+`Result.Try` runs a function and turns an exception into an error of your choice, so code that throws can join a chain. `OperationCanceledException` is rethrown, because cancellation is not a failure of the operation.
+
+```csharp
+var text = Result.Try(
+    () => File.ReadAllText(path),
+    ex => new IoError(ex.Message));
+```
+
+## Collections
+
+`Sequence` turns a list of results into one result holding an array. `Traverse` does the same while mapping each element. Both stop at the first error and return it.
+
+```csharp
+List<string> inputs = ["1", "2", "x"];
+
+Result<int[], string> numbers = inputs.Traverse(Parse); // Err("not a number")
+```
+
+## Async
+
+The async variants live in the same namespace. `MapAsync`, `MapErrorAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `InspectErrorAsync`, `UnwrapOrElseAsync` and `MatchAsync` take async callbacks on a `Result`, and sync or async callbacks on a `Task<Result>`. Because they extend `Task<Result>`, you chain them and await once at the end:
+
+```csharp
+var name = await AsyncResult.TryAsync(
+        () => httpClient.GetStringAsync(url),
+        ex => new HttpError(ex.Message))
+    .MapAsync(json => ParseUser(json))
+    .AndThenAsync(user => LoadProfileAsync(user.Id))
+    .MatchAsync(
+        ok: profile => profile.DisplayName,
+        error: e => "unknown");
+```
+
+Query syntax works on `Task<Result>` too, and sync and async steps can be mixed:
+
+```csharp
+var profile = await (from json in FetchAsync(url)
+                     from user in ParseUser(json)
+                     from p in LoadProfileAsync(user.Id)
+                     select p);
+```
+
+`TraverseAsync` runs an async selector over a sequence one element at a time and stops at the first error.
+
+## Option
+
+For `Option<T>`, the package adds a few methods in `RResults.Extensions.Functional.Option`:
+
+| Method | Returns |
+|---|---|
+| `Expect(message)` | the value, or throws `InvalidOperationException` with your message on `None` |
+| `AsSlice()` | a `ReadOnlySpan<T>` with one element on `Some`, empty on `None` |
+| `OkOr(error)` | `Ok(value)` on `Some`, `Err(error)` on `None` |
+| `OkOrElse(() => error)` | the same, but builds the error only on `None` |
+
+`AsSlice` takes the option by `ref`, so call it on a variable. It has overloads for `Option<T[]>` and `Option<string>` that return a span over the whole array or string. For how `OkOr` maps the cases, see [Option and Result](../core-types/option.mdx#option-and-result).

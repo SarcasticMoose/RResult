@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 128" width="440" height="128">
+  <title>RResults</title>
+  <rect width="128" height="128" rx="12" fill="#1F1A17"/>
+  <g fill="none" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter">
+    <rect x="18" y="40" width="92" height="48" rx="6" stroke="#F5E6D8"/>
+    <path d="M64 40V88" stroke="#F5E6D8"/>
+    <path d="M31 64l8 8 13-15" stroke="#F5E6D8"/>
+    <path d="M79 57l14 14M93 57l-14 14" stroke="#E0592A"/>
+  </g>
+  <text x="152" y="87" textLength="276" lengthAdjust="spacingAndGlyphs"
+        font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif"
+        font-size="64" font-weight="700" letter-spacing="-1.5" fill="#F5E6D8"><tspan fill="#E0592A">R</tspan>Results</text>
+</svg>
