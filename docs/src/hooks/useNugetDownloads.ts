@@ -3,16 +3,18 @@ import { readCachedValue, writeCachedValue } from './cachedValue';
 
 type SearchResponse = { data?: { id: string; totalDownloads?: number }[] };
 
-/**
- * Total downloads of a package family: the package `prefix` itself plus every `prefix.*` package
- * (e.g. RResults, RResults.Extensions.Functional, RResults.Extensions.AspNetCore), summed the way
- * nuget.org adds them up for an owner.
- */
-export function useNugetDownloads(prefix: string): string {
+// The two regions of NuGet search are indexed separately and either one can lag behind.
+const SEARCH_URLS = [
+  'https://azuresearch-usnc.nuget.org/query',
+  'https://azuresearch-ussc.nuget.org/query',
+];
+
+/** Total downloads of a single package; extension packages are not added in. */
+export function useNugetDownloads(packageId: string): string {
   const [downloads, setDownloads] = useState('');
 
   useEffect(() => {
-    const cacheKey = `nuget_downloads_family_${prefix}`;
+    const cacheKey = `nuget_downloads_${packageId}`;
     const cached = readCachedValue(cacheKey);
     if (cached !== null) {
       setDownloads(cached);
@@ -20,29 +22,26 @@ export function useNugetDownloads(prefix: string): string {
     }
 
     const query = new URLSearchParams({
-      q: prefix,
+      q: `packageid:${packageId}`,
       prerelease: 'true',
       semVerLevel: '2.0.0',
-      take: '100',
     });
 
-    fetch(`https://azuresearch-usnc.nuget.org/query?${query}`)
-      .then(res => res.json())
-      .then(({ data }: SearchResponse) => {
-        const lower = prefix.toLowerCase();
-        const family = (data ?? []).filter(p => {
-          const id = p.id.toLowerCase();
-          return id === lower || id.startsWith(`${lower}.`);
-        });
-        if (family.length === 0) return;
+    const search = (url: string): Promise<SearchResponse> =>
+      fetch(`${url}?${query}`).then(res => res.json());
 
-        const total = family.reduce((sum, p) => sum + (p.totalDownloads ?? 0), 0);
-        const value = formatDownloads(total);
-        setDownloads(value);
-        writeCachedValue(cacheKey, value);
-      })
-      .catch(() => {});
-  }, [prefix]);
+    Promise.allSettled(SEARCH_URLS.map(search)).then(results => {
+      // Download counts only grow, so the higher one is the fresher.
+      const counts = results.flatMap(result =>
+        result.status === 'fulfilled' ? (result.value.data ?? []).map(p => p.totalDownloads ?? 0) : [],
+      );
+      if (counts.length === 0) return;
+
+      const value = formatDownloads(Math.max(...counts));
+      setDownloads(value);
+      writeCachedValue(cacheKey, value);
+    });
+  }, [packageId]);
 
   return downloads;
 }
