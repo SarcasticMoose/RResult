@@ -1,8 +1,7 @@
 using System.Runtime.CompilerServices;
-using RResults.Extensions.Functional.Results.Async;
 using RResults.Results;
 
-namespace RResults.Extensions.Functional.Results;
+namespace RResults.Extensions.Functional.Results.Async;
 
 /// <summary>
 /// Result operations on <c>ValueTask&lt;Result&lt;T, TError&gt;&gt;</c> and <c>Task&lt;Result&lt;T, TError&gt;&gt;</c>,

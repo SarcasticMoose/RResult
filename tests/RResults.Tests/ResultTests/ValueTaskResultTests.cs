@@ -172,8 +172,8 @@ public class ValueTaskResultTests
     [Test]
     public async Task TryAsync_ValueTaskFunc_CompletedAndAsync()
     {
-        var now = await AsyncResult.TryAsync(() => ValueTask.FromResult(1), ex => new TestBaseError(ex.Message));
-        var later = await AsyncResult.TryAsync(() => Yield(2), ex => new TestBaseError(ex.Message));
+        var now = await Result.TryAsync(() => ValueTask.FromResult(1), ex => new TestBaseError(ex.Message));
+        var later = await Result.TryAsync(() => Yield(2), ex => new TestBaseError(ex.Message));
         await Assert.That(now.UnwrapOrThrow()).IsEqualTo(1);
         await Assert.That(later.UnwrapOrThrow()).IsEqualTo(2);
     }
@@ -182,11 +182,11 @@ public class ValueTaskResultTests
     public async Task TryAsync_ValueTaskFunc_MapsFailures()
     {
         Func<ValueTask<int>> throwing = () => throw new InvalidOperationException("sync");
-        var thrown = await AsyncResult.TryAsync<int, TestBaseError>(throwing, ex => new TestBaseError(ex.Message));
+        var thrown = await Result.TryAsync<int, TestBaseError>(throwing, ex => new TestBaseError(ex.Message));
         await Assert.That(thrown.UnwrapErrorOrThrow().Message).IsEqualTo("sync");
 
         Func<ValueTask<int>> faultingAsync = async () => { await Task.Yield(); throw new InvalidOperationException("async"); };
-        var faulted = await AsyncResult.TryAsync<int, TestBaseError>(faultingAsync, ex => new TestBaseError(ex.Message));
+        var faulted = await Result.TryAsync<int, TestBaseError>(faultingAsync, ex => new TestBaseError(ex.Message));
         await Assert.That(faulted.UnwrapErrorOrThrow().Message).IsEqualTo("async");
     }
 
@@ -194,7 +194,7 @@ public class ValueTaskResultTests
     public async Task TryAsync_ValueTaskFunc_RethrowsCancellation()
     {
         Func<ValueTask<int>> canceling = async () => { await Task.Yield(); throw new OperationCanceledException(); };
-        await Assert.That(async () => await AsyncResult.TryAsync<int, TestBaseError>(canceling, ex => new TestBaseError(ex.Message)))
+        await Assert.That(async () => await Result.TryAsync<int, TestBaseError>(canceling, ex => new TestBaseError(ex.Message)))
             .Throws<OperationCanceledException>();
     }
 
@@ -202,14 +202,14 @@ public class ValueTaskResultTests
     public async Task TryAsync_Task_SyncThrowMapsToError()
     {
         Func<Task<int>> throwing = () => throw new InvalidOperationException("sync");
-        var result = await AsyncResult.TryAsync<int, TestBaseError>(throwing, ex => new TestBaseError(ex.Message));
+        var result = await Result.TryAsync<int, TestBaseError>(throwing, ex => new TestBaseError(ex.Message));
         await Assert.That(result.UnwrapErrorOrThrow().Message).IsEqualTo("sync");
     }
 
     [Test]
     public async Task TryAsync_Task_FaultedTaskMapsToError()
     {
-        var result = await AsyncResult.TryAsync<int, TestBaseError>(
+        var result = await Result.TryAsync<int, TestBaseError>(
             () => Task.FromException<int>(new InvalidOperationException("faulted")),
             ex => new TestBaseError(ex.Message));
         await Assert.That(result.UnwrapErrorOrThrow().Message).IsEqualTo("faulted");
@@ -218,7 +218,7 @@ public class ValueTaskResultTests
     [Test]
     public async Task TryAsync_Task_CanceledTaskIsRethrown()
     {
-        await Assert.That(async () => await AsyncResult.TryAsync<int, TestBaseError>(
+        await Assert.That(async () => await Result.TryAsync<int, TestBaseError>(
                 () => Task.FromCanceled<int>(new CancellationToken(canceled: true)),
                 ex => new TestBaseError(ex.Message)))
             .Throws<OperationCanceledException>();
@@ -227,7 +227,7 @@ public class ValueTaskResultTests
     [Test]
     public async Task TryAsync_ValueTaskFunc_CanceledValueTaskIsRethrown()
     {
-        await Assert.That(async () => await AsyncResult.TryAsync<int, TestBaseError>(
+        await Assert.That(async () => await Result.TryAsync<int, TestBaseError>(
                 () => ValueTask.FromCanceled<int>(new CancellationToken(canceled: true)),
                 ex => new TestBaseError(ex.Message)))
             .Throws<OperationCanceledException>();
