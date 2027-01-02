@@ -1,0 +1,48 @@
+---
+title: "RR0002: Result is ignored"
+sidebar_label: RR0002
+description: A call returns a Result and the caller drops it, so a failure goes unnoticed.
+---
+
+# RR0002: Result is ignored
+
+| Category | Severity |
+|---|---|
+| Usage | Warning |
+
+A `Result<T, TError>` is how a method reports that it failed. When the caller drops it, the error disappears and the code carries on as if the call worked. RR0002 reports a call whose `Result` is thrown away, including a `Task<Result<T, TError>>` or `ValueTask<Result<T, TError>>` that is awaited and dropped, or not awaited at all:
+
+```csharp
+Result<Order, OrderError> Save(Order order) { ... }
+
+Save(order);             // RR0002: The result of 'Save' is ignored
+await SaveAsync(order);  // RR0002
+SaveAsync(order);        // RR0002
+```
+
+## How to fix it
+
+Handle the result, or pass it on to your caller:
+
+```csharp
+var saved = Save(order);
+if (saved is Err<OrderError> err)
+{
+    logger.LogWarning("Saving failed: {Error}", err.Error);
+}
+
+return Save(order).Map(o => o.Id);
+```
+
+If you really don't care whether the call failed, say so with a discard:
+
+```csharp
+_ = Save(order);
+_ = await SaveAsync(order);
+```
+
+## What is not reported
+
+- Explicit discards: `_ = Save(order);`.
+- `Inspect`, `InspectError` and their async versions called on a variable, such as `result.Inspect(log);`. They return the same result, and the variable still holds it. `Save(order).Inspect(log);` is still reported, because nothing keeps that result.
+- Calls that return `Option<T>` or any type other than `Result<T, TError>`.

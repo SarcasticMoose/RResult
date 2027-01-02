@@ -1,0 +1,83 @@
+---
+sidebar_position: 2
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import { PackageTable, ExtensionInstallCommands, VersionedCodeBlock } from '@site/src/components/Packages';
+
+# Installation
+
+RResults is on [NuGet](https://www.nuget.org/packages/RResults) as a core package plus optional extensions. Install the core package first, then add the extensions you need.
+
+## Requirements
+
+- .NET 11 SDK (C# 15). The packages target `net11.0`.
+
+## Packages
+
+<PackageTable />
+
+The [analyzers](./analyzers/index.mdx) come with the `RResults` package, so you don't install them separately.
+
+## Install the core package
+
+<Tabs groupId="install-method">
+  <TabItem value="cli" label=".NET CLI" default>
+
+```bash
+dotnet add package RResults
+```
+
+  </TabItem>
+  <TabItem value="package-reference" label="PackageReference">
+
+Add the reference to your `.csproj`:
+
+<VersionedCodeBlock language="xml">{`
+<ItemGroup>
+  <PackageReference Include="RResults" Version="{version}" />
+</ItemGroup>
+`}</VersionedCodeBlock>
+
+  </TabItem>
+  <TabItem value="cpm" label="Central Package Management">
+
+Set the version in `Directory.Packages.props`:
+
+<VersionedCodeBlock language="xml">{`
+<ItemGroup>
+  <PackageVersion Include="RResults" Version="{version}" />
+</ItemGroup>
+`}</VersionedCodeBlock>
+
+Then reference the package in your `.csproj` without a version:
+
+```xml
+<ItemGroup>
+  <PackageReference Include="RResults" />
+</ItemGroup>
+```
+
+  </TabItem>
+</Tabs>
+
+## Add extensions
+
+Each extension depends on `RResults` and installs it for you. Add the ones you need:
+
+<ExtensionInstallCommands />
+
+`RResults.Extensions.AspNetCore` references the ASP.NET Core shared framework, so add it to an ASP.NET Core project (`Microsoft.NET.Sdk.Web`).
+
+## Check the installation
+
+Build and run this snippet. It should print `True`:
+
+```csharp
+using RResults.Options;
+
+var answer = Option<int>.Some(42);
+
+Console.WriteLine(answer.IsSome); // True
+```

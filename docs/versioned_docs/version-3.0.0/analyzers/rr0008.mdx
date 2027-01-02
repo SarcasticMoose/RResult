@@ -1,0 +1,50 @@
+---
+title: "RR0008: Argument is evaluated eagerly"
+sidebar_label: RR0008
+description: A call or allocation passed to UnwrapOr, OkOr, MapOr, Or or And runs even when it is not used.
+---
+
+# RR0008: Argument is evaluated eagerly
+
+| Category | Severity |
+|---|---|
+| Performance | Suggestion |
+
+C# evaluates arguments before it calls the method. The fallback you pass to `UnwrapOr` therefore runs even when the result is Ok and the fallback is thrown away. For a constant that costs nothing. For a database call, an exception object or a formatted message, it is wasted work on every success:
+
+```csharp
+var user = result.UnwrapOr(LoadGuestUser());                     // RR0008
+var found = option.OkOr(new NotFoundError($"No user {id}"));    // RR0008
+var label = result.MapOr(BuildDefaultLabel(), x => x.ToString()); // RR0008
+```
+
+Each of these methods has a lazy version that takes a function and calls it only when the value is needed:
+
+| Eager | Lazy |
+|---|---|
+| `UnwrapOr` | `UnwrapOrElse` |
+| `UnwrapOrAsync` | `UnwrapOrElseAsync` |
+| `OkOr` | `OkOrElse` |
+| `MapOr` | `MapOrElse` |
+| `Or` | `OrElse` |
+| `And` | `AndThen` |
+
+## How to fix it
+
+Move the expression into a lambda and call the lazy version:
+
+```csharp
+var user = result.UnwrapOrElse(_ => LoadGuestUser());
+var found = option.OkOrElse(() => new NotFoundError($"No user {id}"));
+var label = result.MapOrElse(_ => BuildDefaultLabel(), x => x.ToString());
+```
+
+## What is not reported
+
+Arguments that cost nothing to evaluate:
+
+- literals, constants and `default`
+- locals, parameters, fields and properties
+- `Result<T, TError>.Ok(...)`, `Result<T, TError>.Error(...)`, `Option<T>.Some(...)` and the `Ok<T>`, `Err<TError>` and `Some<T>` cases, as long as their own arguments are in this list
+
+A property getter can still do work. The analyzer treats it as cheap, because most do not.

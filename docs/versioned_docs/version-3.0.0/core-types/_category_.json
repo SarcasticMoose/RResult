@@ -1,0 +1,8 @@
+{
+  "label": "Core types",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "description": "Option<T> for values that may be missing and Result<T, TError> for operations that may fail: what they hold and how to read them."
+  }
+}

@@ -1,0 +1,110 @@
+---
+sidebar_position: 1
+title: Result extensions
+sidebar_label: Result
+description: Rust-style combinators, query syntax and async chaining for Result<T, TError>.
+---
+
+# Result extensions
+
+These methods work on [`Result<T, TError>`](../../core-types/result.mdx) and are in `RResults.Extensions.Functional.Results`. For how to install the package, see the [overview](./index.mdx). The `Option<T>` versions are on the [Option page](./option.mdx).
+
+## Combinators
+
+Most combinators work on one case and pass the other through unchanged, so `Map` never sees an error and `MapError` never sees a value:
+
+```csharp
+using RResults.Extensions.Functional.Results;
+
+var ok = Result<int, string>.Ok(21);
+var err = Result<int, string>.Error("not a number");
+
+ok.Map(n => n * 2);             // Ok(42)
+err.Map(n => n * 2);            // Err("not a number"), the lambda never runs
+
+ok.MapError(e => e.ToUpper());  // Ok(21), the lambda never runs
+err.MapError(e => e.ToUpper()); // Err("NOT A NUMBER")
+
+ok.UnwrapOr(0);                 // 21
+err.UnwrapOr(0);                // 0
+```
+
+| Group | Methods | Use it to |
+|---|---|---|
+| Transform | `Map`, `MapError`, `MapOr`, `MapOrElse` | change the value or the error without leaving `Result` |
+| Chain | `AndThen`, `And`, `OrElse`, `Or`, `Flatten` | run the next step that can itself fail, or recover from an error |
+| Inspect | `Inspect`, `InspectError`, `IsOkAnd`, `IsErrorAnd` | check or log the value or error without changing it |
+| Unwrap | `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault`, `UnwrapOrThrow`, `Expect`, `UnwrapErrorOrThrow`, `ExpectError` | leave `Result` and get a plain value |
+| Convert | `Transpose`, `AsEnumerable` | swap `Result<Option<T>, E>` and `Option<Result<T, E>>`, or enumerate the value |
+
+You can chain them into a pipeline. The [Result page](../../core-types/result.mdx#chaining-steps) walks through one step by step.
+
+:::note
+Methods that need an `Ok` or an `Err` throw `InvalidOperationException` when called on `default(Result<T, TError>)`, the same as `Match`.
+:::
+
+## Query syntax
+
+C# has no `?` operator, but LINQ query syntax gets close. Each `from` unwraps a result, and the first error ends the query:
+
+```csharp
+var sum = from a in Parse("1")
+          from b in Parse("2")
+          select a + b;              // Ok(3)
+
+var failed = from a in Parse("one")  // Err("not a number"): the query stops here
+             from b in Parse("2")    // never runs
+             select a + b;           // Err("not a number")
+```
+
+## Code that throws
+
+`Result.Try` runs a function and turns an exception it throws into an error you choose, so code that throws can take part in a chain. `Try` rethrows `OperationCanceledException`, because a cancelled operation hasn't failed.
+
+```csharp
+var text = Result.Try(
+    () => File.ReadAllText(path),
+    ex => new IoError(ex.Message));
+```
+
+`Result.TryAsync` does the same for a function that returns a `Task` or a `ValueTask`, and it rethrows cancellation too. The [Async](#async) section uses it to start a chain.
+
+## Collections
+
+`Sequence` turns a list of results into one result holding an array. `Traverse` does the same while mapping each element. Both stop at the first error and return it.
+
+```csharp
+List<string> inputs = ["1", "2", "x"];
+
+Result<int[], string> numbers = inputs.Traverse(Parse); // Err("not a number")
+```
+
+## Async
+
+The async methods are in `RResults.Extensions.Functional.Results.Async`. The exception is `Result.TryAsync`, which sits next to `Result.Try` in `RResults.Extensions.Functional.Results`.
+
+Every method returns a `ValueTask`. Callbacks and sources can be `Task` or `ValueTask`, so code that already returns `Task<Result>`, such as an `HttpClient` call, plugs in directly.
+
+`MapAsync`, `MapErrorAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `InspectErrorAsync`, `UnwrapOrElseAsync` and `MatchAsync` accept async callbacks when called on a `Result`, and sync or async callbacks when called on a `Task<Result>` or `ValueTask<Result>`. Because they extend the task, you can chain them and `await` once at the end:
+
+```csharp
+var name = await Result.TryAsync(
+        () => httpClient.GetStringAsync(url),
+        ex => new HttpError(ex.Message))
+    .MapAsync(json => ParseUser(json))
+    .AndThenAsync(user => LoadProfileAsync(user.Id))
+    .MatchAsync(
+        ok: profile => profile.DisplayName,
+        error: e => "unknown");
+```
+
+Query syntax works on `Task<Result>` and `ValueTask<Result>` too, and you can mix sync and async steps:
+
+```csharp
+var profile = await (from json in FetchAsync(url)
+                     from user in ParseUser(json)
+                     from p in LoadProfileAsync(user.Id)
+                     select p);
+```
+
+`TraverseAsync` runs an async selector over a sequence one element at a time and stops at the first error.
