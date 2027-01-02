@@ -9,10 +9,12 @@ namespace RResults.Extensions.Functional.Results.Async;
 /// </summary>
 public static class AsyncLinqExtensions
 {
+    /// <summary>Async source, sync projection.</summary>
     public static ValueTask<Result<TNew, TError>> Select<T, TError, TNew>(this ValueTask<Result<T, TError>> task, Func<T, TNew> selector)
         where T : notnull where TError : notnull where TNew : notnull
         => task.MapAsync(selector);
 
+    /// <summary>Task source, sync projection.</summary>
     public static ValueTask<Result<TNew, TError>> Select<T, TError, TNew>(this Task<Result<T, TError>> task, Func<T, TNew> selector)
         where T : notnull where TError : notnull where TNew : notnull
         => new ValueTask<Result<T, TError>>(task).MapAsync(selector);
@@ -72,16 +74,19 @@ public static class AsyncLinqExtensions
             => await (await task.ConfigureAwait(false)).SelectMany(next, projector).ConfigureAwait(false);
     }
 
+    /// <summary>Task source, sync next step.</summary>
     public static ValueTask<Result<TNew, TError>> SelectMany<T, TError, TNext, TNew>(
         this Task<Result<T, TError>> task, Func<T, Result<TNext, TError>> next, Func<T, TNext, TNew> projector)
         where T : notnull where TError : notnull where TNext : notnull where TNew : notnull
         => new ValueTask<Result<T, TError>>(task).SelectMany(next, projector);
 
+    /// <summary>Task source, async next step.</summary>
     public static ValueTask<Result<TNew, TError>> SelectMany<T, TError, TNext, TNew>(
         this Task<Result<T, TError>> task, Func<T, Task<Result<TNext, TError>>> next, Func<T, TNext, TNew> projector)
         where T : notnull where TError : notnull where TNext : notnull where TNew : notnull
         => new ValueTask<Result<T, TError>>(task).SelectMany(next, projector);
 
+    /// <summary>Task source, async next step.</summary>
     [OverloadResolutionPriority(1)]
     public static ValueTask<Result<TNew, TError>> SelectMany<T, TError, TNext, TNew>(
         this Task<Result<T, TError>> task, Func<T, ValueTask<Result<TNext, TError>>> next, Func<T, TNext, TNew> projector)

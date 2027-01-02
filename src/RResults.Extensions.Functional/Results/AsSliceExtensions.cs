@@ -4,6 +4,7 @@ using RResults.Results;
 
 namespace RResults.Extensions.Functional.Results;
 
+/// <summary>Span views of a result's value.</summary>
 public static class AsSliceExtensions
 {
     /// <summary>A span with the value, or an empty span on error.</summary>

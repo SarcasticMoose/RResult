@@ -2,6 +2,7 @@ using RResults.Results;
 
 namespace RResults.Extensions.Functional.Results;
 
+/// <summary>Runs an action on, or tests, the value or error without changing the result.</summary>
 public static class InspectExtensions
 {
     /// <summary>Success and the value matches. Rust: <c>Result::is_ok_and</c>.</summary>

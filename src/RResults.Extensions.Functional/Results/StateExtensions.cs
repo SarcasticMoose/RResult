@@ -2,7 +2,7 @@ using RResults.Results;
 
 namespace RResults.Extensions.Functional.Results;
 
-/// <summary>State-passing overloads: pass data through <paramref name="state"/> to avoid closure allocations.</summary>
+/// <summary>State-passing overloads: pass data through a <c>state</c> argument to avoid closure allocations.</summary>
 public static class StateExtensions
 {
     /// <summary>Maps the value. Rust: <c>Result::map</c>.</summary>

@@ -5,6 +5,7 @@ using RResults.Results;
 
 namespace RResults.Extensions.Functional.Results;
 
+/// <summary>Operations on sequences of results.</summary>
 public static class EnumerableExtensions
 {
     /// <summary>All values, or the first error. Rust: <c>collect::&lt;Result&lt;Vec&lt;T&gt;, E&gt;&gt;()</c>.</summary>

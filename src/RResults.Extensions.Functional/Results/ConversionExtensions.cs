@@ -3,6 +3,7 @@ using RResults.Results;
 
 namespace RResults.Extensions.Functional.Results;
 
+/// <summary>Converts results to enumerables and swaps <c>Result</c> and <c>Option</c> nesting.</summary>
 public static class ConversionExtensions
 {
     /// <summary><c>Result&lt;Option&lt;T&gt;, E&gt;</c> to <c>Option&lt;Result&lt;T, E&gt;&gt;</c>. Rust: <c>Result::transpose</c>.</summary>

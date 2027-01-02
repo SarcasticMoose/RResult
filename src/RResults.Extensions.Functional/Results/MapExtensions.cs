@@ -2,6 +2,7 @@ using RResults.Results;
 
 namespace RResults.Extensions.Functional.Results;
 
+/// <summary>Transforms the value or the error of a result.</summary>
 public static class MapExtensions
 {
     /// <summary>Maps the value. Rust: <c>Result::map</c>.</summary>

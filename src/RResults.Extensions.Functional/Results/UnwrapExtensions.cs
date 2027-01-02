@@ -3,6 +3,7 @@ using RResults.Results.Errors;
 
 namespace RResults.Extensions.Functional.Results;
 
+/// <summary>Gets the value or the error out of a result.</summary>
 public static class UnwrapExtensions
 {
     /// <summary>The value, or throws with <paramref name="message"/>. Rust: <c>Result::expect</c>.</summary>
