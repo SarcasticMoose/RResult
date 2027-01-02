@@ -4,7 +4,7 @@ public class UnionValueAccessAnalyzerTests
 {
     private static async Task AssertFlagged(string body, string expectedType)
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(body);
+        var diagnostics = await AnalyzerRunner.RunAsync<UnionValueAccessAnalyzer>(body);
         await Assert.That(diagnostics.Length).IsEqualTo(1);
         await Assert.That(diagnostics[0].Id).IsEqualTo(UnionValueAccessAnalyzer.DiagnosticId);
         await Assert.That(diagnostics[0].GetMessage()).Contains($"'{expectedType}.Value'");
@@ -12,7 +12,7 @@ public class UnionValueAccessAnalyzerTests
 
     private static async Task AssertClean(string body)
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(body);
+        var diagnostics = await AnalyzerRunner.RunAsync<UnionValueAccessAnalyzer>(body);
         await Assert.That(diagnostics.Length).IsEqualTo(0);
     }
 

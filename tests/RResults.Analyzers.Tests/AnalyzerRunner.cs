@@ -7,7 +7,7 @@ using RResults.Options;
 
 namespace RResults.Analyzers.Tests;
 
-/// <summary>Compiles a snippet in memory against RResults.dll and RResults.Extensions.Functional.dll and runs <see cref="UnionValueAccessAnalyzer"/> on it.</summary>
+/// <summary>Compiles a snippet in memory against RResults.dll and RResults.Extensions.Functional.dll and runs one analyzer on it.</summary>
 internal static class AnalyzerRunner
 {
     private static readonly ImmutableArray<MetadataReference> References = BuildReferences();
@@ -26,13 +26,18 @@ internal static class AnalyzerRunner
             .ToImmutableArray();
     }
 
-    public static async Task<ImmutableArray<Diagnostic>> RunAsync(string body)
+    /// <summary>Runs <typeparamref name="TAnalyzer"/>, with its rules enabled even when they are off by default.</summary>
+    public static async Task<ImmutableArray<Diagnostic>> RunAsync<TAnalyzer>(string body)
+        where TAnalyzer : DiagnosticAnalyzer, new()
     {
         var source = $$"""
             using System;
+            using System.Threading.Tasks;
             using RResults.Options;
             using RResults.Results;
+            using RResults.Extensions.Functional.Option;
             using RResults.Extensions.Functional.Results;
+            using RResults.Extensions.Functional.Results.Async;
 
             public static class Snippet
             {
@@ -40,12 +45,17 @@ internal static class AnalyzerRunner
             }
             """;
 
+        var analyzer = new TAnalyzer();
+        var enabled = analyzer.SupportedDiagnostics
+            .Where(d => !d.IsEnabledByDefault)
+            .ToDictionary(d => d.Id, _ => ReportDiagnostic.Warn);
+
         var tree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest));
         var compilation = CSharpCompilation.Create(
             "Snippet",
             [tree],
             References,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable, specificDiagnosticOptions: enabled));
 
         var errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToArray();
         if (errors.Length > 0)
@@ -53,7 +63,7 @@ internal static class AnalyzerRunner
             throw new InvalidOperationException("Snippet does not compile:\n" + string.Join("\n", errors.Select(e => e.ToString())));
         }
 
-        var analyzers = ImmutableArray.Create<DiagnosticAnalyzer>(new UnionValueAccessAnalyzer());
+        var analyzers = ImmutableArray.Create<DiagnosticAnalyzer>(analyzer);
         var diagnostics = await compilation.WithAnalyzers(analyzers).GetAnalyzerDiagnosticsAsync();
         return diagnostics;
     }

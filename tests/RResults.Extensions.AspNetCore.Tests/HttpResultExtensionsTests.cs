@@ -121,8 +121,10 @@ public class HttpResultExtensionsTests
     [Test]
     public async Task Default_Result_Throws()
     {
+#pragma warning disable RR0004 // the test checks what a default result does
         await Assert.That(() => default(Result<User, IError>).ToHttpResult())
             .Throws<InvalidOperationException>();
+#pragma warning restore RR0004
     }
 
     private static async ValueTask<TValue> Pending<TValue>(TValue value)
