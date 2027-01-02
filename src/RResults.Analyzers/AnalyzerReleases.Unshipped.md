@@ -14,3 +14,4 @@ RR0006 | Design | Warning | NullableOptionTypeAnalyzer
 RR0007 | Style | Info | MapReturningResultAnalyzer
 RR0008 | Performance | Info | EagerArgumentAnalyzer
 RR0009 | Style | Info | CheckThenUnwrapAnalyzer
+RR0010 | Reliability | Disabled | UnwrapUsageAnalyzer
