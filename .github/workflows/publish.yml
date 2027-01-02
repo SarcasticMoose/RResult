@@ -128,3 +128,13 @@ jobs:
           git cliff --latest --strip all > RELEASE_NOTES.md
           gh release create "$VERSION" artifacts/*.nupkg \
             --title "$VERSION" --notes-file RELEASE_NOTES.md --verify-tag
+
+  docs:
+    needs: [release, publish]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write # OIDC token for the Pages deployment
+    uses: ./.github/workflows/docs.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
