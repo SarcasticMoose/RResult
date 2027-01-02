@@ -1,0 +1,95 @@
+---
+sidebar_position: 2
+title: Option extensions
+sidebar_label: Option
+description: Rust-style combinators, query syntax and async chaining for Option<T>.
+---
+
+# Option extensions
+
+These methods work on [`Option<T>`](../../core-types/option.mdx) and are in `RResults.Extensions.Functional.Option`. They follow Rust's `Option` API. For how to install the package, see the [overview](./index.mdx). The `Result<T, TError>` versions are on the [Result page](./result.mdx).
+
+## Combinators
+
+A method that works on the value skips `None`, the same way the `Result` methods skip an error:
+
+```csharp
+using RResults.Extensions.Functional.Option;
+
+var some = Option<int>.Some(21);
+var none = Option<int>.None;
+
+some.Map(n => n * 2);     // Some(42)
+none.Map(n => n * 2);     // None, the lambda never runs
+
+some.Filter(n => n > 30); // None
+
+some.UnwrapOr(0);         // 21
+none.UnwrapOr(0);         // 0
+```
+
+| Group | Methods | Use it to |
+|---|---|---|
+| Transform | `Map`, `MapOr`, `MapOrElse` | change the value without leaving `Option` |
+| Chain | `AndThen`, `And`, `OrElse`, `Or`, `Xor`, `Filter`, `Flatten` | run the next lookup that may find nothing, or fall back to another option |
+| Combine | `Zip`, `ZipWith`, `Unzip` | pair two options, or split an option of a pair |
+| Inspect | `Inspect`, `IsSomeAnd`, `IsNoneOr` | check or log the value without changing it |
+| Unwrap | `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault`, `Expect` | leave `Option` and get a plain value |
+| Convert | `OkOr`, `OkOrElse`, `ToOption`, `ToNullable`, `AsEnumerable`, `AsSlice` | turn the option into a `Result`, a nullable, a sequence or a span, or a nullable into an option |
+
+`Expect(message)` throws `InvalidOperationException` with your message on `None`. For how `OkOr` maps the cases, see [Option and Result](../../core-types/option.mdx#option-and-result).
+
+`ToOption()` works on nullable references and on `Nullable<T>`, so `null` becomes `None`. `ToNullable()` goes the other way:
+
+```csharp
+string? nickname = null;
+Option<string> nick = nickname.ToOption(); // None
+
+int? port = Option<int>.Some(8080).ToNullable(); // 8080
+```
+
+`AsSlice()` returns a `ReadOnlySpan<T>` with one element on `Some` and an empty span on `None`. It takes the option by `ref`, so call it on a variable. It has overloads for `Option<T[]>` and `Option<string>` that return a span over the whole array or string.
+
+## Query syntax
+
+Each `from` unwraps an option, and the first `None` ends the query. `where` turns the value into `None` when the condition fails:
+
+```csharp
+var total = from price in FindPrice(sku)
+            from quantity in FindQuantity(sku)
+            where quantity > 0
+            select price * quantity; // None if a lookup finds nothing or quantity is 0
+```
+
+An option never holds `null`, so a `select` that returns `null` gives `None`.
+
+## Collections
+
+`Sequence` turns a list of options into one `Option<T[]>`, and `Traverse` does the same while mapping each element. Both return `None` at the first `None`. `Values` instead keeps the values and skips each `None`, and `FilterMap` does the same after mapping. Both are lazy.
+
+```csharp
+static Option<int> TryParse(string s) =>
+    int.TryParse(s, out var n) ? Option<int>.Some(n) : Option<int>.None;
+
+string[] inputs = ["1", "2", "x"];
+
+inputs.Traverse(TryParse);  // None
+inputs.FilterMap(TryParse); // 1, 2
+```
+
+`TryTraverse` maps a span into a destination span you provide, so it doesn't allocate. It returns how many values it wrote, or `None`.
+
+## Async
+
+The async versions are in `RResults.Extensions.Functional.Option.Async` and use `ValueTask` rather than `Task`. `MapAsync`, `AndThenAsync`, `OrElseAsync`, `FilterAsync`, `InspectAsync`, `UnwrapOrElseAsync` and `MatchAsync` take async callbacks on an `Option`. The same methods except `FilterAsync`, plus `UnwrapOrAsync`, also extend `ValueTask<Option<T>>` and take sync or async callbacks there. That lets you chain them and `await` once at the end:
+
+```csharp
+using RResults.Extensions.Functional.Option.Async;
+
+var name = await FindUserAsync(id)
+    .AndThenAsync(user => FindProfileAsync(user.Id))
+    .MapAsync(profile => profile.DisplayName)
+    .UnwrapOrAsync("stranger");
+```
+
+Query syntax works on `ValueTask<Option<T>>` too, with sync and async steps mixed. `TraverseAsync` runs an async selector over a sequence one element at a time and stops at the first `None`.

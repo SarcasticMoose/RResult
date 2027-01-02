@@ -1,34 +1,17 @@
 ---
 sidebar_position: 1
-title: Functional
-sidebar_label: Functional
-description: Rust-style combinators, LINQ query syntax and async chaining for Option and Result.
+title: Result extensions
+sidebar_label: Result
+description: Rust-style combinators, query syntax and async chaining for Result<T, TError>.
 ---
 
-# `RResults.Extensions.Functional`
+# Result extensions
 
-The core package gives you [`Option<T>`](../core-types/option.mdx) and [`Result<T, TError>`](../core-types/result.mdx), which you read with pattern matching or `Match`. That works for a single call, but several steps that can fail in a row end up as nested `switch` expressions. This package adds the methods Rust uses instead. You transform, chain and unwrap results in one expression, and an error skips the steps that only handle values.
-
-Each method's XML docs name the Rust function it mirrors, so `Map` is `Result::map`, `AndThen` is `Result::and_then`, and so on.
-
-```bash
-dotnet add package RResults.Extensions.Functional
-```
-
-## What it adds
-
-| Area | What you get |
-|---|---|
-| [Combinators](#combinators) | `Map`, `AndThen`, `MapError`, `OrElse`, `Inspect`, `UnwrapOr` and the rest of Rust's `Result` API |
-| [Query syntax](#query-syntax) | `from … in … select` over results, the closest C# gets to Rust's `?` |
-| [Code that throws](#code-that-throws) | `Result.Try` turns an exception into an error |
-| [Collections](#collections) | `Sequence` and `Traverse` turn many results into one |
-| [Async](#async) | `MapAsync`, `AndThenAsync`, … on `Task<Result>`, chained without awaiting each step |
-| [Option](#option) | The same combinators, query syntax, collections and async for `Option<T>` |
+These methods work on [`Result<T, TError>`](../../core-types/result.mdx) and are in `RResults.Extensions.Functional.Results`. For how to install the package, see the [overview](./index.mdx). The `Option<T>` versions are on the [Option page](./option.mdx).
 
 ## Combinators
 
-The combinators are extension methods in `RResults.Extensions.Functional.Results`. Most of them work on one case and pass the other through unchanged, so `Map` never sees an error and `MapError` never sees a value:
+Most combinators work on one case and pass the other through unchanged, so `Map` never sees an error and `MapError` never sees a value:
 
 ```csharp
 using RResults.Extensions.Functional.Results;
@@ -54,7 +37,7 @@ err.UnwrapOr(0);                // 0
 | Unwrap | `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault`, `UnwrapOrThrow`, `Expect`, `UnwrapErrorOrThrow`, `ExpectError` | leave `Result` and get a plain value |
 | Convert | `Transpose`, `AsEnumerable` | swap `Result<Option<T>, E>` and `Option<Result<T, E>>`, or enumerate the value |
 
-You can chain them into a pipeline. The [Result page](../core-types/result.mdx#chaining-steps) walks through one step by step.
+You can chain them into a pipeline. The [Result page](../../core-types/result.mdx#chaining-steps) walks through one step by step.
 
 :::note
 Methods that need an `Ok` or an `Err` throw `InvalidOperationException` when called on `default(Result<T, TError>)`, the same as `Match`.
@@ -96,7 +79,11 @@ Result<int[], string> numbers = inputs.Traverse(Parse); // Err("not a number")
 
 ## Async
 
-The async versions are in the same namespace. `MapAsync`, `MapErrorAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `InspectErrorAsync`, `UnwrapOrElseAsync` and `MatchAsync` accept async callbacks when called on a `Result`, and sync or async callbacks when called on a `Task<Result>`. Because they extend `Task<Result>`, you can chain them and `await` once at the end:
+The methods on `Task<Result>` and `ValueTask<Result>`, and `AsyncResult`, are in `RResults.Extensions.Functional.Results`. Async callbacks on a plain `Result` and query syntax with async steps also need `RResults.Extensions.Functional.Results.Async`.
+
+Every method returns a `ValueTask`. Callbacks and sources can be `Task` or `ValueTask`, so code that already returns `Task<Result>`, such as an `HttpClient` call, plugs in directly.
+
+`MapAsync`, `MapErrorAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `InspectErrorAsync`, `UnwrapOrElseAsync` and `MatchAsync` accept async callbacks when called on a `Result`, and sync or async callbacks when called on a `Task<Result>` or `ValueTask<Result>`. Because they extend the task, you can chain them and `await` once at the end:
 
 ```csharp
 var name = await AsyncResult.TryAsync(
@@ -109,7 +96,7 @@ var name = await AsyncResult.TryAsync(
         error: e => "unknown");
 ```
 
-Query syntax works on `Task<Result>` too, and you can mix sync and async steps:
+Query syntax works on `Task<Result>` and `ValueTask<Result>` too, and you can mix sync and async steps:
 
 ```csharp
 var profile = await (from json in FetchAsync(url)
@@ -119,88 +106,3 @@ var profile = await (from json in FetchAsync(url)
 ```
 
 `TraverseAsync` runs an async selector over a sequence one element at a time and stops at the first error.
-
-## Option
-
-The `Option<T>` methods are in `RResults.Extensions.Functional.Option` and follow Rust's `Option` API. They behave like the `Result` ones: a method that works on the value skips `None`.
-
-```csharp
-using RResults.Extensions.Functional.Option;
-
-var some = Option<int>.Some(21);
-var none = Option<int>.None;
-
-some.Map(n => n * 2);     // Some(42)
-none.Map(n => n * 2);     // None, the lambda never runs
-
-some.Filter(n => n > 30); // None
-
-some.UnwrapOr(0);         // 21
-none.UnwrapOr(0);         // 0
-```
-
-| Group | Methods | Use it to |
-|---|---|---|
-| Transform | `Map`, `MapOr`, `MapOrElse` | change the value without leaving `Option` |
-| Chain | `AndThen`, `And`, `OrElse`, `Or`, `Xor`, `Filter`, `Flatten` | run the next lookup that may find nothing, or fall back to another option |
-| Combine | `Zip`, `ZipWith`, `Unzip` | pair two options, or split an option of a pair |
-| Inspect | `Inspect`, `IsSomeAnd`, `IsNoneOr` | check or log the value without changing it |
-| Unwrap | `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault`, `Expect` | leave `Option` and get a plain value |
-| Convert | `OkOr`, `OkOrElse`, `ToOption`, `ToNullable`, `AsEnumerable`, `AsSlice` | turn the option into a `Result`, a nullable, a sequence or a span, or a nullable into an option |
-
-`Expect(message)` throws `InvalidOperationException` with your message on `None`. For how `OkOr` maps the cases, see [Option and Result](../core-types/option.mdx#option-and-result).
-
-`ToOption()` works on nullable references and on `Nullable<T>`, so `null` becomes `None`. `ToNullable()` goes the other way:
-
-```csharp
-string? nickname = null;
-Option<string> nick = nickname.ToOption(); // None
-
-int? port = Option<int>.Some(8080).ToNullable(); // 8080
-```
-
-`AsSlice()` returns a `ReadOnlySpan<T>` with one element on `Some` and an empty span on `None`. It takes the option by `ref`, so call it on a variable. It has overloads for `Option<T[]>` and `Option<string>` that return a span over the whole array or string.
-
-### Query syntax
-
-Each `from` unwraps an option, and the first `None` ends the query. `where` turns the value into `None` when the condition fails:
-
-```csharp
-var total = from price in FindPrice(sku)
-            from quantity in FindQuantity(sku)
-            where quantity > 0
-            select price * quantity; // None if a lookup finds nothing or quantity is 0
-```
-
-An option never holds `null`, so a `select` that returns `null` gives `None`.
-
-### Collections
-
-`Sequence` turns a list of options into one `Option<T[]>`, and `Traverse` does the same while mapping each element. Both return `None` at the first `None`. `Values` instead keeps the values and skips each `None`, and `FilterMap` does the same after mapping. Both are lazy.
-
-```csharp
-static Option<int> TryParse(string s) =>
-    int.TryParse(s, out var n) ? Option<int>.Some(n) : Option<int>.None;
-
-string[] inputs = ["1", "2", "x"];
-
-inputs.Traverse(TryParse);  // None
-inputs.FilterMap(TryParse); // 1, 2
-```
-
-`TryTraverse` maps a span into a destination span you provide, so it doesn't allocate. It returns how many values it wrote, or `None`.
-
-### Async
-
-The async versions are in `RResults.Extensions.Functional.Option.Async` and use `ValueTask` rather than `Task`. `MapAsync`, `AndThenAsync`, `OrElseAsync`, `FilterAsync`, `InspectAsync`, `UnwrapOrElseAsync` and `MatchAsync` take async callbacks on an `Option`. The same methods except `FilterAsync`, plus `UnwrapOrAsync`, also extend `ValueTask<Option<T>>` and take sync or async callbacks there. That lets you chain them and `await` once at the end:
-
-```csharp
-using RResults.Extensions.Functional.Option.Async;
-
-var name = await FindUserAsync(id)
-    .AndThenAsync(user => FindProfileAsync(user.Id))
-    .MapAsync(profile => profile.DisplayName)
-    .UnwrapOrAsync("stranger");
-```
-
-Query syntax works on `ValueTask<Option<T>>` too, with sync and async steps mixed. `TraverseAsync` runs an async selector over a sequence one element at a time and stops at the first `None`.

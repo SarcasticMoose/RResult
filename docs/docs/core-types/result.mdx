@@ -81,7 +81,7 @@ var message = Parse(input).Match(
 
 ## Chaining steps
 
-Most code makes more than one call that can fail. [`RResults.Extensions.Functional`](../extensions/functional.mdx) adds Rust's combinators, so you can chain those calls without a `switch` after each one. Picture a result moving along one of two tracks, Ok and Err. Each step works on one track only, and a result on the other track passes through it unchanged.
+Most code makes more than one call that can fail. [`RResults.Extensions.Functional`](../extensions/functional/result.mdx) adds Rust's combinators, so you can chain those calls without a `switch` after each one. Picture a result moving along one of two tracks, Ok and Err. Each step works on one track only, and a result on the other track passes through it unchanged.
 
 ```csharp
 using RResults.Extensions.Functional.Results;
@@ -103,7 +103,7 @@ Pick an input and step through the chain:
 | `Inspect(f)` / `InspectError(f)` | Ok / Err | calls `f` for logging and returns the result unchanged |
 | `UnwrapOr(fallback)` | both | returns the value, or `fallback` on failure |
 
-The main combinators also have `Async` versions for `Task<Result>`. See [Async](../extensions/functional.mdx#async).
+The main combinators also have `Async` versions that return `ValueTask` and work on `Task<Result>` and `ValueTask<Result>`. See [Async](../extensions/functional/result.mdx#async).
 
 ## Result and Option
 

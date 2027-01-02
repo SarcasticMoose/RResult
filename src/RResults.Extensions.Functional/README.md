@@ -51,9 +51,9 @@ var result = Result.Try(
     ex => new IoError(ex.Message));
 ```
 
-## Async
+### Async
 
-The same namespace has async versions for `Result`. `MapAsync`, `MapErrorAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `InspectErrorAsync`, `UnwrapOrElseAsync` and `MatchAsync` take async callbacks on a `Result`, and sync or async callbacks on a `Task<Result>`. `UnwrapOrAsync` also works on a `Task<Result>`. You can chain these calls without awaiting each step:
+`MapAsync`, `MapErrorAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `InspectErrorAsync`, `UnwrapOrElseAsync` and `MatchAsync` take async callbacks on a `Result`, and sync or async callbacks on a `Task<Result>` or `ValueTask<Result>`. `UnwrapOrAsync` also works on the task. Every async method returns a `ValueTask`. The methods on the task are in `RResults.Extensions.Functional.Results`. Async callbacks on a plain `Result` and async query syntax also need `RResults.Extensions.Functional.Results.Async`. You can chain these calls without awaiting each step:
 
 ```csharp
 var name = await AsyncResult.TryAsync(
@@ -66,7 +66,7 @@ var name = await AsyncResult.TryAsync(
         error: e => "unknown");
 ```
 
-LINQ query syntax works with `Task<Result>` too, which is the closest C# gets to Rust's `.await?`. Sync and async steps can be mixed in any order, and the first error stops the query:
+LINQ query syntax works with `Task<Result>` and `ValueTask<Result>` too, which is the closest C# gets to Rust's `.await?`. Sync and async steps can be mixed in any order, and the first error stops the query:
 
 ```csharp
 var profile = await (from json in FetchAsync(url)
