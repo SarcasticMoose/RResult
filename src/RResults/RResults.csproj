@@ -7,7 +7,7 @@
         <IsAotCompatible>true</IsAotCompatible>
         <PackageId>RResults</PackageId>
         <IncludeBuildOutput>true</IncludeBuildOutput>
-        <Description>Rust-like Option&lt;T&gt; and Result&lt;T, TError&gt; for C#, built on C# unions. Allocation-free pattern matching, AOT compatible.</Description>
+        <Description>Rust's Option&lt;T&gt; and Result&lt;T, TError&gt; for C#, built on C# unions. Pattern matching doesn't allocate, and the library works with Native AOT.</Description>
     </PropertyGroup>
 
     <ItemGroup>
