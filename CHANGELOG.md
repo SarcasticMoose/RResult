@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [3.0.0](https://github.com/SarcasticMoose/RResults/compare/v2.1.0..v3.0.0) - 2027-01-02
+
+### Build
+
+- point package project url to docs site - ([086d0e4](https://github.com/SarcasticMoose/RResults/commit/086d0e4fbc3fa29345c2cc29d0b55dbb2cd14bcf)) - SarcasticMoose
+
+### Documentation
+
+- version docs ([#16](https://github.com/SarcasticMoose/RResults/issues/16)) - ([b518acb](https://github.com/SarcasticMoose/RResults/commit/b518acbf3a3638da9dc05b9056ca26d7bacba4c6)) - Jakub Tokarczyk
+
+### Features
+
+-  [**breaking**]align option result api ([#17](https://github.com/SarcasticMoose/RResults/issues/17)) - ([499eb6a](https://github.com/SarcasticMoose/RResults/commit/499eb6a7a8134e939942bd442bdb912344a21187)) - Jakub Tokarczyk
+
+---
 ## [2.1.0](https://github.com/SarcasticMoose/RResults/compare/v2.0.0..v2.1.0) - 2027-01-02
 
 ### Documentation
