@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [2.1.0](https://github.com/SarcasticMoose/RResults/compare/v2.0.0..v2.1.0) - 2027-01-02
+
+### Documentation
+
+- add documentation site ([#14](https://github.com/SarcasticMoose/RResults/issues/14)) - ([4a6a698](https://github.com/SarcasticMoose/RResults/commit/4a6a698074f7d6377ce77374fb9f1efc513db8ee)) - Jakub Tokarczyk
+- reword pages for clarity - ([c483048](https://github.com/SarcasticMoose/RResults/commit/c48304882858a8df8a31ab61bc54351bff796132)) - SarcasticMoose
+- reword package description - ([c52ea3d](https://github.com/SarcasticMoose/RResults/commit/c52ea3d1775df39ca0ff4b36cf11ae96fc797831)) - SarcasticMoose
+
+### Features
+
+- add analyzers ([#15](https://github.com/SarcasticMoose/RResults/issues/15)) - ([8890a8f](https://github.com/SarcasticMoose/RResults/commit/8890a8fdddfa56edc9c6ba2e345d495e80149c44)) - Jakub Tokarczyk
+
+---
 ## [2.0.0](https://github.com/SarcasticMoose/RResults/compare/v1.0.1..v2.0.0) - 2026-12-29
 
 ### Build
