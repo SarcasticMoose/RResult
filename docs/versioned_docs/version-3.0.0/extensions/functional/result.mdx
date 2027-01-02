@@ -34,7 +34,7 @@ err.UnwrapOr(0);                // 0
 | Transform | `Map`, `MapError`, `MapOr`, `MapOrElse` | change the value or the error without leaving `Result` |
 | Chain | `AndThen`, `And`, `OrElse`, `Or`, `Flatten` | run the next step that can itself fail, or recover from an error |
 | Inspect | `Inspect`, `InspectError`, `IsOkAnd`, `IsErrorAnd` | check or log the value or error without changing it |
-| Unwrap | `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault`, `UnwrapOrThrow`, `Expect`, `UnwrapErrorOrThrow`, `ExpectError` | leave `Result` and get a plain value |
+| Unwrap | `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault`, `Expect`, `UnwrapErrorOrThrow`, `ExpectError` | leave `Result` and get a plain value (`UnwrapOrThrow` is on the [core type](../../core-types/result.mdx)) |
 | Convert | `Transpose`, `AsEnumerable` | swap `Result<Option<T>, E>` and `Option<Result<T, E>>`, or enumerate the value |
 
 You can chain them into a pipeline. The [Result page](../../core-types/result.mdx#chaining-steps) walks through one step by step.
@@ -77,6 +77,12 @@ var text = Result.Try(
 List<string> inputs = ["1", "2", "x"];
 
 Result<int[], string> numbers = inputs.Traverse(Parse); // Err("not a number")
+```
+
+To keep going past errors, use `Values`, which lazily yields the Ok values, or `Errors`, which lazily yields the errors. `Partition` goes through the list once and returns an array of values and an array of errors:
+
+```csharp
+var (values, errors) = inputs.Select(Parse).Partition(); // [1, 2], ["not a number"]
 ```
 
 ## Async

@@ -53,6 +53,7 @@ Unlike an option, a result has no sensible empty state. `default(Result<T, TErro
 | `IsError` | `true` for the `Err` case |
 | `HasValue` | `false` only for an uninitialized `default` result |
 | `Match(ok, error)` | the result of the function for the current case |
+| `UnwrapOrThrow()` | the value, or throws `InvalidOperationException` on an error or on `default` |
 | `Ok()` | the value as `Some`, or `None` on failure |
 | `Error()` | the error as `Some`, or `None` on success |
 | `TryGetValue(out Ok<T>)` / `TryGetValue(out Err<TError>)` | `true` and the case when it matches |
@@ -78,6 +79,10 @@ var message = Parse(input).Match(
     ok: n => $"parsed {n}",
     error: e => $"failed: {e}");
 ```
+
+:::warning
+`UnwrapOrThrow()` throws on an error. Use it only where an error is a bug. Everywhere else, use pattern matching or `Match`, which can't fail.
+:::
 
 ## Chaining steps
 
