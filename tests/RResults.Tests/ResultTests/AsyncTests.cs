@@ -63,8 +63,8 @@ public class AsyncTests
     [Test]
     public async Task MatchAsync_OnResult()
     {
-        var text = await Ok(1).MatchAsync(x => Task.FromResult($"ok {x}"), e => Task.FromResult($"err {e.Message}"));
-        await Assert.That(text).IsEqualTo("ok 1");
+        ValueTask<string> pending = Ok(1).MatchAsync(x => Task.FromResult($"ok {x}"), e => Task.FromResult($"err {e.Message}"));
+        await Assert.That(await pending).IsEqualTo("ok 1");
     }
 
     [Test]
