@@ -7,6 +7,7 @@ using RResults.Results.Errors;
 
 namespace RResults.Extensions.AspNetCore;
 
+/// <summary>Turns an <see cref="IError"/> into RFC 9457 problem details.</summary>
 public static class ProblemDetailsExtensions
 {
     /// <summary>Status code used for an error that is not an <see cref="IHttpError"/>.</summary>
