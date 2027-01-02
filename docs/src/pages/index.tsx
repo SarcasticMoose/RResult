@@ -144,29 +144,43 @@ function Intro() {
   );
 }
 
-// The three methods the chain calls, so the demo doesn't lean on names the reader has never seen.
-const METHODS = `Result<int, WithdrawError> Parse(string text) =>
-    int.TryParse(text, out var amount) ? new Ok<int>(amount) : new Err<WithdrawError>(WithdrawError.NotANumber);
+// The program the console below runs.
+const PROGRAM = `var result = Parse(Console.ReadLine())
+    .AndThen(EnsurePositive)
+    .AndThen(amount => Withdraw(${BALANCE}, amount));
 
-Result<int, WithdrawError> EnsurePositive(int amount) =>
-    amount > 0 ? new Ok<int>(amount) : new Err<WithdrawError>(WithdrawError.NotPositive);
+Console.WriteLine(result switch
+{
+    Ok<int>(var left) => $"{left} left",
+    Err<WithdrawError>(var error) => $"denied: {error}",
+});`;
 
-Result<int, WithdrawError> Withdraw(int balance, int amount) =>
-    amount <= balance ? new Ok<int>(balance - amount) : new Err<WithdrawError>(WithdrawError.InsufficientFunds);`;
+// Line numbers of the two switch arms in PROGRAM, to highlight the one that runs.
+const OK_LINE = 7;
+const ERR_LINE = 8;
 
-// What a single line of the chain returned. A missing outcome means an earlier step failed and this one never ran.
-function StepTag({ outcome }: { outcome?: Outcome }) {
-  if (!outcome) return <span className={clsx(styles.step, styles.stepSkipped)}>skipped</span>;
-  if ('error' in outcome) return <span className={clsx(styles.step, styles.stepErr)}>Err({outcome.error})</span>;
-  return <span className={clsx(styles.step, styles.stepOk)}>Ok({outcome.value})</span>;
+// One call of the chain and what it returned. No outcome means an earlier call failed and this one never ran.
+function TraceLine({ call, outcome }: { call: string; outcome?: Outcome }) {
+  return (
+    <li className={clsx(styles.traceLine, !outcome && styles.traceSkipped)}>
+      <span>{call}</span>
+      {!outcome ? (
+        <span>skipped</span>
+      ) : 'error' in outcome ? (
+        <span className={styles.traceErr}>Err({outcome.error})</span>
+      ) : (
+        <span className={styles.traceOk}>Ok({outcome.value})</span>
+      )}
+    </li>
+  );
 }
 
-// One code panel: the chain on top, the two match arms below. Typing an amount shows how far the chain gets.
+// The program with its console beside it: the typed amount goes through the chain one call at a time.
 function ResultBox() {
   const [input, setInput] = useState('30');
   const steps = withdraw(input);
   const result = steps[steps.length - 1];
-  const isOk = 'value' in result;
+  const amount = tryParseInt(input) ?? 'amount';
 
   return (
     <section aria-labelledby="try-result">
@@ -178,37 +192,33 @@ function ResultBox() {
         <code>catch</code>.
       </p>
       <div className={styles.demo}>
-        <div className={styles.demoBar}>
-          <div className={styles.chain}>
-            <label className={styles.codeLine}>
-              <span>
-                <span className={styles.kw}>var</span> result = <span className={styles.fn}>Parse</span>(
-                <span className={styles.str}>"</span>
-                <input
-                  className={styles.input}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  spellCheck={false}
-                  style={{ width: `${Math.max(2, input.length) + 0.5}ch` }}
-                  aria-label="Amount to withdraw"
-                />
-                <span className={styles.str}>"</span>)
-              </span>
-              <StepTag outcome={steps[0]} />
+        <div className={styles.program}>
+          <CodeBlock language="csharp" metastring={`{${'value' in result ? OK_LINE : ERR_LINE}}`}>
+            {PROGRAM}
+          </CodeBlock>
+        </div>
+        <div className={styles.console}>
+          <div className={styles.consoleBar}>console</div>
+          <div className={styles.screen}>
+            <p className={styles.command}>$ dotnet run</p>
+            <label className={styles.stdin}>
+              <span aria-hidden>&gt;</span>
+              <input
+                className={styles.input}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                spellCheck={false}
+                aria-label="Amount to withdraw"
+              />
             </label>
-            <div className={styles.codeLine}>
-              <span>
-                {'    '}.<span className={styles.fn}>AndThen</span>(EnsurePositive)
-              </span>
-              <StepTag outcome={steps[1]} />
-            </div>
-            <div className={styles.codeLine}>
-              <span>
-                {'    '}.<span className={styles.fn}>AndThen</span>(amount =&gt;{' '}
-                <span className={styles.fn}>Withdraw</span>(balance, amount));
-              </span>
-              <StepTag outcome={steps[2]} />
-            </div>
+            <ol className={styles.trace}>
+              <TraceLine call={`Parse(${JSON.stringify(input)})`} outcome={steps[0]} />
+              <TraceLine call={`EnsurePositive(${amount})`} outcome={steps[1]} />
+              <TraceLine call={`Withdraw(${BALANCE}, ${amount})`} outcome={steps[2]} />
+            </ol>
+            <output className={clsx(styles.output, 'error' in result && styles.outputErr)}>
+              {'value' in result ? `${result.value} left` : `denied: ${result.error}`}
+            </output>
           </div>
           <div className={styles.presets}>
             <span className={styles.presetsLabel}>try</span>
@@ -221,36 +231,6 @@ function ResultBox() {
                 {JSON.stringify(p)}
               </button>
             ))}
-          </div>
-        </div>
-
-        <div className={styles.methods}>
-          <CodeBlock language="csharp">{METHODS}</CodeBlock>
-        </div>
-
-        <div className={styles.box} aria-live="polite">
-          <div className={clsx(styles.cell, styles.cellOk, isOk && styles.cellActive)}>
-            <div className={styles.cellHead}>
-              <span className={styles.led} aria-hidden />
-              <span className={styles.cellLabel}>Ok&lt;int&gt;</span>
-              <span className={styles.cellValue}>{'value' in result ? `${result.value} left` : '—'}</span>
-            </div>
-            <code className={styles.cellCode}>
-              <span className={styles.type}>Ok</span>&lt;<span className={styles.type}>int</span>&gt;(
-              <span className={styles.kw}>var</span> left) =&gt; <span className={styles.str}>$"{'{left}'} left"</span>
-            </code>
-          </div>
-
-          <div className={clsx(styles.cell, styles.cellErr, !isOk && styles.cellActive)}>
-            <div className={styles.cellHead}>
-              <span className={styles.led} aria-hidden />
-              <span className={styles.cellLabel}>Err&lt;WithdrawError&gt;</span>
-              <span className={styles.cellValue}>{'error' in result ? `denied: ${result.error}` : '—'}</span>
-            </div>
-            <code className={styles.cellCode}>
-              <span className={styles.type}>Err</span>&lt;<span className={styles.type}>WithdrawError</span>&gt;(
-              <span className={styles.kw}>var</span> error) =&gt; <span className={styles.str}>$"denied: {'{error}'}"</span>
-            </code>
           </div>
         </div>
       </div>

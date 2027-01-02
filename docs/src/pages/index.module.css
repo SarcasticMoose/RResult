@@ -203,61 +203,103 @@
   font-size: 0.85rem;
 }
 
+/* One window as wide as the other sections: the program on the left, its console on the right */
 .demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid rgba(224, 89, 42, 0.45);
-  box-shadow: 0 0 32px rgba(224, 89, 42, 0.12);
   border-radius: 6px;
   background: rgba(23, 19, 16, 0.55);
+  box-shadow: 0 0 32px rgba(224, 89, 42, 0.12);
 }
-
-.demoBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem 1.5rem;
-  padding: 0.7rem 1.1rem;
-  border-bottom: 1px solid rgba(245, 230, 216, 0.1);
-}
-
-.chain {
+.console {
   display: flex;
   flex-direction: column;
-  flex: 1 1 100%;
-  gap: 0.35rem;
+  min-width: 0;
+  border-left: 1px solid rgba(245, 230, 216, 0.1);
+}
+.program {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   min-width: 0;
 }
 
-/* The code stays one inline span: as separate flex items every token would become its own box.
-   The step's outcome sits at the right end and drops below when there is no room. */
-.codeLine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
+.program > div {
   margin: 0;
-  color: rgba(245, 230, 216, 0.85);
-  font-size: 0.9rem;
-  white-space: pre-wrap;
+  border-radius: 0;
+  box-shadow: none;
 }
-label.codeLine {
+.program pre {
+  background: transparent;
+}
+.program code {
+  font-size: 0.76rem;
+}
+
+.consoleBar {
+  padding: 0.45rem 1rem;
+  border-bottom: 1px solid rgba(245, 230, 216, 0.1);
+  color: rgba(245, 230, 216, 0.5);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+.command {
+  margin: 0;
+  color: rgba(245, 230, 216, 0.45);
+}
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  font-size: 0.85rem;
+}
+.stdin {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--rr-orange);
   cursor: text;
 }
 
-.step {
-  margin-left: auto;
-  font-size: 0.72rem;
+/* What happens between reading the input and printing: one row per call of the chain */
+.trace {
+  margin: 0;
+  padding: 0 0 0 0.75rem;
+  border-left: 2px solid rgba(245, 230, 216, 0.14);
+  list-style: none;
+  font-size: 0.76rem;
 }
-.stepOk { color: var(--rr-cream); }
-.stepErr { color: var(--rr-orange); }
-.stepSkipped { color: rgba(245, 230, 216, 0.3); }
+.traceLine {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.15rem 0;
+  color: rgba(245, 230, 216, 0.65);
+  overflow-wrap: anywhere;
+}
+.traceSkipped { color: rgba(245, 230, 216, 0.3); }
+.traceOk { color: var(--rr-cream); }
+.traceErr { color: var(--rr-orange); }
+
+.output {
+  color: var(--rr-cream);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.outputErr {
+  color: var(--rr-orange);
+}
 
 .input {
-  min-width: 2.5ch;
-  box-sizing: content-box;
-  padding: 0 2px;
+  flex: 1;
+  min-width: 0;
+  padding: 0.1rem 0.3rem;
   border: 0;
   border-bottom: 1px dashed var(--rr-orange);
   border-radius: 0;
@@ -272,12 +314,9 @@ label.codeLine {
   background: rgba(224, 89, 42, 0.14);
 }
 
-.kw { color: var(--accent-light); }
-.fn { color: var(--accent-secondary); }
-.str { color: #f2c4a2; }
-.type { color: var(--rr-cream); font-weight: 600; }
-
 .presets {
+  padding: 0.7rem 1rem;
+  border-top: 1px solid rgba(245, 230, 216, 0.1);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -308,109 +347,6 @@ label.codeLine {
 .presetActive {
   border-color: var(--rr-orange);
   color: var(--rr-cream);
-}
-
-/* The method bodies behind the chain: quieter than the chain itself */
-.methods {
-  border-bottom: 1px solid rgba(245, 230, 216, 0.1);
-  font-size: 0.76rem;
-}
-.methods > div {
-  margin: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-.methods pre {
-  background: transparent;
-}
-.methods code {
-  font-size: 0.76rem;
-}
-
-.box {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
-.cell {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  min-width: 0;
-  padding: 0.9rem 1.1rem;
-  opacity: 0.45;
-  transition: opacity 0.25s, background-color 0.25s;
-}
-.cell + .cell {
-  border-left: 1px solid rgba(245, 230, 216, 0.1);
-}
-.cellActive {
-  opacity: 1;
-}
-.cellOk.cellActive {
-  background-color: rgba(245, 230, 216, 0.03);
-}
-.cellErr.cellActive {
-  background-color: rgba(224, 89, 42, 0.06);
-}
-
-.cellHead {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  min-width: 0;
-}
-
-/* A single status LED: dim when the arm is not taken, glowing when it is */
-.led {
-  flex: none;
-  align-self: center;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(245, 230, 216, 0.25);
-  transition: background-color 0.25s, box-shadow 0.25s;
-}
-.cellOk.cellActive .led {
-  background: var(--rr-cream);
-  box-shadow: 0 0 6px rgba(245, 230, 216, 0.6);
-}
-.cellErr.cellActive .led {
-  background: var(--rr-orange);
-  box-shadow: 0 0 6px rgba(224, 89, 42, 0.7);
-}
-
-.cellLabel {
-  flex: none;
-  color: rgba(245, 230, 216, 0.5);
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.cellErr .cellLabel {
-  color: rgba(238, 128, 82, 0.8);
-}
-
-.cellValue {
-  overflow: hidden;
-  margin-left: auto;
-  color: var(--rr-cream);
-  font-size: 0.95rem;
-  font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.cellErr .cellValue {
-  color: var(--rr-orange);
-}
-
-.cellCode {
-  padding: 0 !important;
-  border: 0 !important;
-  background: none !important;
-  color: rgba(245, 230, 216, 0.55) !important;
-  font-size: 0.76rem !important;
-  overflow-wrap: anywhere;
 }
 
 /* ─────────────────────────────────────────────
@@ -579,6 +515,13 @@ label.codeLine {
 ──────────────────────────────────────────── */
 
 @media (max-width: 996px) {
+  .demo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .console {
+    border-top: 1px solid rgba(245, 230, 216, 0.1);
+    border-left: 0;
+  }
   .home {
     padding: 3rem 0 3.5rem;
   }
@@ -608,15 +551,7 @@ label.codeLine {
   }
 }
 
-/* Phones: the two cells stack and the divider turns horizontal */
 @media (max-width: 700px) {
-  .box {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cell + .cell {
-    border-top: 1px solid rgba(245, 230, 216, 0.1);
-    border-left: 0;
-  }
   .status {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
