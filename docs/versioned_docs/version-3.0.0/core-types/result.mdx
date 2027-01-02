@@ -37,7 +37,7 @@ static Result<int, string> Parse(string s) =>
         : new Err<string>("not a number");
 ```
 
-As in Rust, `TError` can be any type: a `string`, an `int` status code, an enum, your own record, or a class that implements [`IError`](https://github.com/SarcasticMoose/RResults/blob/master/src/RResults/README.md#errors). Neither `T` nor `TError` can be `null`.
+As in Rust, `TError` can be any type: a `string`, an `int` status code, an enum, your own record, or a class that implements [`IError`](./errors.mdx). Neither `T` nor `TError` can be `null`.
 
 ## What it contains
 

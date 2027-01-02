@@ -1,0 +1,34 @@
+---
+sidebar_position: 6
+title: Native AOT and trimming
+sidebar_label: Native AOT
+description: Using RResults in trimmed and Native AOT applications.
+---
+
+# Native AOT and trimming
+
+`RResults`, `RResults.Extensions.Functional` and `RResults.Extensions.AspNetCore` are all built with `IsAotCompatible`, which turns on the .NET trimming and AOT analyzers for each of them. You don't need extra configuration, such as trimmer roots, to use them.
+
+## Publish with Native AOT
+
+Turn it on in your application's project file, as you would without RResults:
+
+```xml
+<PropertyGroup>
+  <PublishAot>true</PublishAot>
+</PropertyGroup>
+```
+
+```bash
+dotnet publish -c Release
+```
+
+The [Native AOT prerequisites](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites) depend on your operating system.
+
+:::note
+A `Release` build also turns [RR0010](./analyzers/rr0010.mdx), which reports throwing unwraps, into an error.
+:::
+
+## Errors
+
+[`ToReadableString()`](./core-types/errors.mdx#print-an-error) writes JSON without reflection. Argument values of your own types are written with their `ToString()`, so you don't register them anywhere.

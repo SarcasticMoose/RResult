@@ -1,0 +1,83 @@
+---
+sidebar_position: 3
+title: Errors
+sidebar_label: Errors
+description: IError and BaseError, an optional error type with a message, arguments and nested errors.
+---
+
+# Errors
+
+The error of a [`Result<T, TError>`](./result.mdx) can be any non-null type, such as a `string`, an enum or your own record. When you want an error that carries a message, some data and the errors that caused it, the `RResults` package has `IError` and `BaseError` in the `RResults.Results.Errors` namespace. Both are optional.
+
+## What an error holds
+
+| Member | Type | Holds |
+|---|---|---|
+| `Message` | `string` | what went wrong |
+| `Arguments` | `IReadOnlyDictionary<string, object>` | named values that describe the error, empty when there are none |
+| `Errors` | `IReadOnlyCollection<IError>` | the errors that caused this one, empty when there are none |
+
+## Define an error
+
+Derive from `BaseError` and pass it the message and, if you need them, the arguments:
+
+```csharp
+using RResults.Results.Errors;
+
+public sealed class ParseError(string input)
+    : BaseError("Could not parse input", new Dictionary<string, object> { ["input"] = input });
+```
+
+Return it like any other error:
+
+```csharp
+using RResults.Results;
+
+static Result<int, ParseError> Parse(string s) =>
+    int.TryParse(s, out var n)
+        ? new Ok<int>(n)
+        : new Err<ParseError>(new ParseError(s));
+```
+
+If your class already has a base class, implement `IError` directly.
+
+When a method can fail in more than one way, declare `IError` as its error type. The method can then return any error class, and the caller tells them apart with a type pattern.
+
+## Nest errors
+
+`BaseError` takes the causes as its third argument. It copies both the arguments and the nested errors, so changing your collections later doesn't change the error.
+
+```csharp
+public sealed class ValidationError(IEnumerable<IError> causes)
+    : BaseError("Validation failed", nestedErrors: causes);
+
+var error = new ValidationError([new ParseError("abc"), new ParseError("")]);
+```
+
+## Print an error
+
+`ToReadableString()` writes an error as indented JSON, including its nested errors. `BaseError.ToString()` returns the same text, and you can call the method on any `IError`. On `null` it returns an empty string.
+
+```csharp
+Console.WriteLine(new ParseError("abc").ToReadableString());
+```
+
+```json
+{
+  "Message": "Could not parse input",
+  "Arguments": {
+    "input": "abc"
+  },
+  "Errors": []
+}
+```
+
+Numbers, booleans, strings, dates, GUIDs and nested errors keep their shape in the JSON. Any other argument value is written as a string, formatted with the invariant culture when the type supports it. A collection or a plain class therefore shows up as its `ToString()` result, so override that or pass the values as separate arguments.
+
+## Errors in HTTP responses
+
+[`RResults.Extensions.AspNetCore`](../extensions/aspnetcore.mdx#problem-details) turns an `IError` into problem details. The message becomes `detail`, and the arguments and nested errors are included too.
+
+:::warning
+The response includes every argument of the error. Don't put secrets or internal data in the arguments of an error that reaches a client.
+:::
