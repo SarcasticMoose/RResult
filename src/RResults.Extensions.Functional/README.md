@@ -79,16 +79,40 @@ var profile = await (from json in FetchAsync(url)
 
 ## Option
 
+The `Option<T>` methods follow Rust's `Option` API. A method that works on the value skips `None`:
+
 ```csharp
 using RResults.Extensions.Functional.Option;
 
-var name = option.Expect("name is required"); // throws InvalidOperationException with this message on None
+var name = FindUser(id)
+    .Filter(user => user.IsActive)
+    .Map(user => user.Name)
+    .UnwrapOr("stranger");
 
-var opt = Option<int>.Some(42);
-ReadOnlySpan<int> span = opt.AsSlice(); // one element on Some, empty on None
-
-Result<int, string> r = opt.OkOr("missing");          // Some -> Ok, None -> Err("missing")
-Result<int, string> l = opt.OkOrElse(() => "missing"); // error built only on None
+Result<User, string> user = FindUser(id).OkOr("user not found"); // None -> Err("user not found")
 ```
 
-`AsSlice` has overloads for `Option<T[]>` and `Option<string>` that return a span over the whole array or string. It takes the option by `ref`, so call it on a variable.
+| Group | Methods |
+|---|---|
+| Transform | `Map`, `MapOr`, `MapOrElse` |
+| Chain | `AndThen`, `And`, `OrElse`, `Or`, `Xor`, `Filter`, `Flatten` |
+| Combine | `Zip`, `ZipWith`, `Unzip` |
+| Inspect | `Inspect`, `IsSomeAnd`, `IsNoneOr` |
+| Unwrap | `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault`, `Expect` (throws `InvalidOperationException` with your message on `None`) |
+| Convert | `OkOr`, `OkOrElse`, `ToOption` and `ToNullable` (to and from `null`), `AsEnumerable`, `AsSlice` |
+| Collections | `Sequence`, `Traverse`, `TryTraverse` (stop at the first `None`), `Values`, `FilterMap` (skip each `None`) |
+
+LINQ query syntax works on options too, and the first `None` ends the query. A `select` that returns `null` gives `None`.
+
+`AsSlice` returns a span with one element on `Some` and an empty span on `None`. It has overloads for `Option<T[]>` and `Option<string>` that return a span over the whole array or string. It takes the option by `ref`, so call it on a variable.
+
+The async versions are in `RResults.Extensions.Functional.Option.Async` and use `ValueTask`. `MapAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `UnwrapOrAsync`, `UnwrapOrElseAsync`, `MatchAsync` and query syntax work on a `ValueTask<Option<T>>`, so you can chain them and await once:
+
+```csharp
+using RResults.Extensions.Functional.Option.Async;
+
+var name = await FindUserAsync(id)
+    .AndThenAsync(user => FindProfileAsync(user.Id))
+    .MapAsync(profile => profile.DisplayName)
+    .UnwrapOrAsync("stranger");
+```
