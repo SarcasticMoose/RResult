@@ -8,7 +8,7 @@ import { PackageTable, ExtensionInstallCommands, VersionedCodeBlock } from '@sit
 
 # Installation
 
-RResults is published on [NuGet](https://www.nuget.org/packages/RResults) as a core package and a set of extensions. Install the core package, then add the extensions you need.
+RResults is on [NuGet](https://www.nuget.org/packages/RResults) as a core package plus optional extensions. Install the core package first, then add the extensions you need.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ RResults is published on [NuGet](https://www.nuget.org/packages/RResults) as a c
 
 <PackageTable />
 
-The analyzers ship inside the `RResults` package, so there is nothing extra to install for them.
+The analyzers come with the `RResults` package, so you don't install them separately.
 
 ## Install the core package
 
@@ -64,7 +64,7 @@ Then reference the package in your `.csproj` without a version:
 
 ## Add extensions
 
-Every extension depends on `RResults`, so installing one of them also brings in the core package. Pick the ones you need:
+Each extension depends on `RResults` and installs it for you. Add the ones you need:
 
 <ExtensionInstallCommands />
 
@@ -72,7 +72,7 @@ Every extension depends on `RResults`, so installing one of them also brings in 
 
 ## Check the installation
 
-Build and run this snippet:
+Build and run this snippet. It should print `True`:
 
 ```csharp
 using RResults.Options;

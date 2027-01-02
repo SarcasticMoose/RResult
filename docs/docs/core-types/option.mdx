@@ -11,13 +11,13 @@ import { Anatomy } from '@site/src/components/TypeDiagrams';
 
 An `Option<T>` is a value that may be missing. Use it instead of `null` when "there is nothing here" is a normal outcome, such as a lookup that finds no match, an optional setting or the first element of a list that can be empty.
 
-With `null`, nothing in a signature like `User FindUser(int id)` tells the caller that the user may not exist. With `Option<User> FindUser(int id)`, the possibility is part of the type, and the caller has to handle the empty case before it can get to the user.
+`User FindUser(int id)` doesn't tell the caller that the user may not exist. `Option<User> FindUser(int id)` does, and the caller has to handle the empty case before it can use the user.
 
-It is the C# version of Rust's [`Option<T>`](https://doc.rust-lang.org/std/option/enum.Option.html).
+It works like Rust's [`Option<T>`](https://doc.rust-lang.org/std/option/enum.Option.html).
 
 ## What it is
 
-An option has exactly two cases:
+An option is always in one of two cases:
 
 <Anatomy type="option" />
 
@@ -26,7 +26,7 @@ An option has exactly two cases:
 | Some | `Some<T>` | one value of type `T` | `Option<T>.Some(value)` or `new Some<T>(value)` |
 | None | `None` | nothing | `Option<T>.None` or `new None()` |
 
-`Some<T>` and `None` are small `record struct` types in the `RResults.Options` namespace. They convert implicitly to `Option<T>`, so a method that returns an option can return either case directly:
+`Some<T>` and `None` are `record struct` types in the `RResults.Options` namespace. They convert implicitly to `Option<T>`, so a method that returns an option can return either case directly:
 
 ```csharp
 using RResults.Options;
@@ -41,11 +41,11 @@ static Option<User> FindUser(int id) =>
 
 `Option<T>` is a `readonly struct` built on a C# union. It stores the value inline, next to a flag that says whether the value is there, so creating and matching an option never allocates.
 
-Three rules are worth knowing:
+Keep three rules in mind:
 
-- **`Some(null)` is `None`.** An option never carries `null` as a value, so when `IsSome` is `true` the value is safe to use.
+- **`Some(null)` is `None`.** An option never holds `null`, so when `IsSome` is `true`, the value is not `null`.
 - **`default` is `None`.** A field, array element or `default(Option<T>)` that was never set is a valid, empty option.
-- **`HasValue` is always `true`.** It belongs to the C# union contract and says "this union holds a case", which an option always does. To ask whether there is a value, use `IsSome` or `IsNone`.
+- **`HasValue` is always `true`.** It comes from the C# union contract, where it means "the union holds a case". For an option that is always true. To ask whether there is a value, use `IsSome` or `IsNone`.
 
 | Member | Returns |
 |---|---|
@@ -58,7 +58,7 @@ Three rules are worth knowing:
 
 ## Reading the value
 
-The value is only reachable through the `Some` case, so you always say what happens when it is missing. Pattern matching is the usual way:
+You can only get to the value through the `Some` case, so you always have to say what happens when it's missing. The usual way is pattern matching:
 
 ```csharp
 var text = option switch
@@ -68,7 +68,7 @@ var text = option switch
 };
 ```
 
-The compiler checks that the switch covers both cases, so there is no `default` arm and no way to forget the empty one.
+The compiler checks that the switch covers both cases, so you don't need a `default` arm and can't forget the empty one.
 
 `Match` does the same with two functions, one per case:
 
@@ -88,7 +88,7 @@ foreach (var user in FindUser(id))
 ```
 
 :::warning
-`UnwrapOrThrow()` throws on `None`. Use it only where an empty option is a bug. In every other case, prefer pattern matching or `Match`, which can't fail.
+`UnwrapOrThrow()` throws on `None`. Use it only where an empty option is a bug. Everywhere else, use pattern matching or `Match`, which can't fail.
 :::
 
 ## Option and Result
@@ -106,7 +106,7 @@ using RResults.Extensions.Functional.Option;
 Result<User, string> user = FindUser(id).OkOr("user not found");
 ```
 
-The other way around, a result can be narrowed to an option when you only need one side of it. Both methods are built into `Result`:
+Going the other way, you can narrow a result to an option when you only need one side of it. `Result` has two methods for this:
 
 - **`result.Ok()`** turns `Ok(v)` into `Some(v)` and `Err` into `None`. The error is dropped, so use it only when you don't care why the operation failed.
 - **`result.Error()`** turns `Err(e)` into `Some(e)` and `Ok` into `None`. It keeps the error and drops the value.

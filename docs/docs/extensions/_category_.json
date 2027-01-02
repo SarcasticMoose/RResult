@@ -3,6 +3,6 @@
   "position": 4,
   "link": {
     "type": "generated-index",
-    "description": "Optional packages on top of the core types: Rust-style combinators for chaining results, and ASP.NET Core integration that turns results into HTTP responses."
+    "description": "Optional packages built on the core types: Rust-style combinators for chaining results, and ASP.NET Core integration that turns results into HTTP responses."
   }
 }

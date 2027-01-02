@@ -11,13 +11,13 @@ import { Anatomy, Railway } from '@site/src/components/TypeDiagrams';
 
 A `Result<T, TError>` is the outcome of an operation that can fail: either the value you asked for, or an error that explains what went wrong. Return it instead of throwing when failure is an expected outcome, such as invalid input, a missing record or a rejected request.
 
-An exception is invisible in a signature: `int Parse(string s)` doesn't tell the caller that it can throw, or what. `Result<int, ParseError> Parse(string s)` does, and the caller can't read the `int` without deciding what to do with the `ParseError`.
+`int Parse(string s)` doesn't tell the caller that it can throw, or what it throws. `Result<int, ParseError> Parse(string s)` does, and the caller can't get to the `int` without deciding what to do with the `ParseError`.
 
-It is the C# version of Rust's [`Result<T, E>`](https://doc.rust-lang.org/std/result/enum.Result.html).
+It works like Rust's [`Result<T, E>`](https://doc.rust-lang.org/std/result/enum.Result.html).
 
 ## What it is
 
-A result has exactly two cases:
+A result is always in one of two cases:
 
 <Anatomy type="result" />
 
@@ -37,14 +37,14 @@ static Result<int, string> Parse(string s) =>
         : new Err<string>("not a number");
 ```
 
-As in Rust, `TError` can be any non-null type: a `string`, an `int` status code, an enum, your own record, or a class that implements [`IError`](https://github.com/SarcasticMoose/RResults/blob/master/src/RResults/README.md#errors). Neither `T` nor `TError` may be `null`.
+As in Rust, `TError` can be any type: a `string`, an `int` status code, an enum, your own record, or a class that implements [`IError`](https://github.com/SarcasticMoose/RResults/blob/master/src/RResults/README.md#errors). Neither `T` nor `TError` can be `null`.
 
 ## What it contains
 
-`Result<T, TError>` is a `readonly struct` built on a C# union. It holds either the value or the error, plus a tag that says which one, so creating, returning and matching a result never allocates. The error is an ordinary value, not an exception: nothing is thrown and no stack trace is captured.
+`Result<T, TError>` is a `readonly struct` built on a C# union. It holds either the value or the error, plus a tag that says which one, so creating, returning and matching a result never allocates. The error is an ordinary value, so returning it throws nothing and captures no stack trace.
 
 :::danger[`default` is not a valid result]
-An option treats `default` as `None`, but a result has no sensible default: `default(Result<T, TError>)` is neither `Ok` nor `Err`. `IsOk` and `IsError` are both `false`, `HasValue` is `false`, and `Match` throws `InvalidOperationException`. Always create results through `Ok` / `Err` or the static factories.
+Unlike an option, a result has no sensible empty state. `default(Result<T, TError>)` is neither `Ok` nor `Err`: `IsOk` and `IsError` are both `false`, `HasValue` is `false`, and `Match` throws `InvalidOperationException`. Always create a result with `Ok` / `Err` or the static factories.
 :::
 
 | Member | Returns |
@@ -81,7 +81,7 @@ var message = Parse(input).Match(
 
 ## Chaining steps
 
-Real code rarely stops after one fallible call. [`RResults.Extensions.Functional`](../extensions/functional.mdx) adds Rust's combinators, which let you chain steps without writing a `switch` after each one. Think of a result as travelling on one of two tracks: every step works on one track, and a value on the other track passes through it unchanged.
+Most code makes more than one call that can fail. [`RResults.Extensions.Functional`](../extensions/functional.mdx) adds Rust's combinators, so you can chain those calls without a `switch` after each one. Picture a result moving along one of two tracks, Ok and Err. Each step works on one track only, and a result on the other track passes through it unchanged.
 
 ```csharp
 using RResults.Extensions.Functional.Results;
@@ -101,13 +101,13 @@ Pick an input and step through the chain:
 | `MapError(f)` | Err | replaces the error with `f(error)` |
 | `OrElse(f)` | Err | calls `f`, which returns a new result, so it can recover |
 | `Inspect(f)` / `InspectError(f)` | Ok / Err | calls `f` for logging and returns the result unchanged |
-| `UnwrapOr(fallback)` | both | leaves the result: the value, or `fallback` on failure |
+| `UnwrapOr(fallback)` | both | returns the value, or `fallback` on failure |
 
-The main combinators also have `Async` variants that chain over `Task<Result>`; see [Async](../extensions/functional.mdx#async).
+The main combinators also have `Async` versions for `Task<Result>`. See [Async](../extensions/functional.mdx#async).
 
 ## Result and Option
 
-A result can be narrowed to an [`Option`](./option.mdx) when you only need one side of it. Both methods are built into `Result`:
+When you only need one side of a result, narrow it to an [`Option`](./option.mdx) with one of two built-in methods:
 
 - **`result.Ok()`** turns `Ok(v)` into `Some(v)` and `Err` into `None`. The error is dropped, so use it only when you don't care why the operation failed.
 - **`result.Error()`** turns `Err(e)` into `Some(e)` and `Ok` into `None`. It keeps the error and drops the value.
@@ -116,7 +116,7 @@ A result can be narrowed to an [`Option`](./option.mdx) when you only need one s
 Option<int> number = Parse("42").Ok();
 ```
 
-The other way around, an option can be turned into a result by supplying the error for the empty case:
+Going the other way, you turn an option into a result by supplying the error for the empty case:
 
 - **`OkOr(error)`** turns `Some(v)` into `Ok(v)` and `None` into `Err(error)`.
 - **`OkOrElse(() => error)`** does the same, but creates the error only when the option is `None`. Use it when building the error is expensive.

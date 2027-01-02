@@ -7,9 +7,9 @@ description: Typed HTTP results and RFC 9457 problem details from Option and Res
 
 # `RResults.Extensions.AspNetCore`
 
-A service that returns `Result<User, TError>` still has to become an HTTP response somewhere. Without help, every endpoint repeats the same `switch`: `200` with the value, or an error status with a body. This package does that conversion in one call. Values become typed results such as `Ok<T>` and `Created<T>`, and errors become [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details.
+At some point the `Result<User, TError>` your service returns has to become an HTTP response. Without help, every endpoint repeats the same `switch`: `200` with the value, or an error status with a body. This package replaces that `switch` with one method call. Values become typed results such as `Ok<T>` and `Created<T>`, and errors become [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details.
 
-The methods return `Results<TResult1, TResult2>`, so OpenAPI sees both the success and the error response of every endpoint. They work in minimal APIs and in controllers, and the package is trim and AOT compatible.
+The methods return `Results<TResult1, TResult2>`, so OpenAPI documents both the success and the error response of every endpoint. They work in minimal APIs and controllers, and the package supports trimming and Native AOT.
 
 ```bash
 dotnet add package RResults.Extensions.AspNetCore
@@ -42,7 +42,7 @@ app.MapDelete("/users/{id}", async (int id, UserService users) =>
     await users.DeleteAsync(id).ToNoContentHttpResultAsync());
 ```
 
-The method you call decides the success response. An error always becomes [problem details](#problem-details), and its status code comes from the error, as described in [Status codes](#status-codes).
+The method you call picks the success response. An error always becomes [problem details](#problem-details), with a status code chosen as described in [Status codes](#status-codes).
 
 | Method | On `Ok` / `Some` | On `Err` / `None` |
 |---|---|---|
@@ -68,7 +68,7 @@ A success response gets its status code from the method you call: `200`, `201` o
 2. the **`StatusCode` property** of the error, if the error implements `IHttpError`;
 3. otherwise **`400 Bad Request`**.
 
-The sections below show each of them, starting with the one you will use most.
+The sections below start with `IHttpError`, the one you'll use most.
 
 ### Give each error type a status code
 
@@ -124,7 +124,7 @@ Content-Type: application/problem+json
 }
 ```
 
-`StatusCode` is an ordinary property, so it can also come from the constructor. That is handy when you want one general error class instead of a class per status:
+`StatusCode` is an ordinary property, so you can also set it in the constructor. Do that when you want one general error class instead of one class per status:
 
 ```csharp
 public sealed class HttpError(int statusCode, string message) : BaseError(message), IHttpError
@@ -139,7 +139,7 @@ return new Err<IError>(new HttpError(StatusCodes.Status403Forbidden, "not your a
 
 `ToHttpResult`, `ToCreatedHttpResult`, `ToNoContentHttpResult` and their `Async` versions take an optional `errorStatusCode` argument. When you pass it, every error of that call gets this status code, whatever `IHttpError` says.
 
-Use it when an error means something different on one endpoint. Here a missing user is reported as `410 Gone` instead of `404`, because the endpoint deletes users and a second delete should say the user is already gone:
+Use it when an error means something different on one endpoint. Here the delete endpoint reports a missing user as `410 Gone` instead of `404`, so a second delete tells the client the user is already gone:
 
 ```csharp
 app.MapDelete("/users/{id}", async (int id, UserService users) =>
@@ -149,7 +149,7 @@ app.MapDelete("/users/{id}", async (int id, UserService users) =>
 
 ### Errors without a status code
 
-An error that doesn't implement `IHttpError`, with no `errorStatusCode` passed, is sent as `400 Bad Request`. The value is available as `ProblemDetailsExtensions.DefaultErrorStatusCode`.
+If the error doesn't implement `IHttpError` and you don't pass `errorStatusCode`, the response is `400 Bad Request`. The constant `ProblemDetailsExtensions.DefaultErrorStatusCode` holds this value.
 
 ```csharp
 public sealed class ValidationError(string message, IEnumerable<IError>? nested = null)
@@ -173,7 +173,7 @@ app.MapGet("/users/{id}", (int id, UserService users) =>
 
 ### Any error type: map it yourself
 
-When the error type is not an `IError`, such as a `string` or an enum, there is nothing to read a status code from. `ToHttpResult(ok, error)` leaves both responses to you, so you pick the status code in the `error` callback:
+When the error type isn't an `IError`, such as a `string` or an enum, the package has nothing to read a status code from. With `ToHttpResult(ok, error)` you build both responses yourself and pick the status code in the `error` callback:
 
 ```csharp
 enum UserError { NotFound, EmailTaken }

@@ -81,8 +81,9 @@ function Intro() {
 
       <div className={styles.introSide}>
         <p className={styles.lead}>
-          Rust-style <code>Option&lt;T&gt;</code> and <code>Result&lt;T, TError&gt;</code> for C#. The error is part
-          of the signature, pattern matching doesn't allocate, and it's AOT compatible.
+          Rust's <code>Option&lt;T&gt;</code> and <code>Result&lt;T, TError&gt;</code> for C#. A method returns its
+          error instead of throwing it, so the caller sees the failure in the signature. Pattern matching doesn't
+          allocate, and the library works with Native AOT.
         </p>
         <div className={styles.actions}>
           <Link className={clsx(styles.btn, styles.btnPrimary)} to="/docs/installation">
