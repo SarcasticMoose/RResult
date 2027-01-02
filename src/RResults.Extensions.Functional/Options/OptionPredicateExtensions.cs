@@ -2,6 +2,7 @@ using RResults.Options;
 
 namespace RResults.Extensions.Functional.Options;
 
+/// <summary>Tests the value of an option.</summary>
 public static class OptionPredicateExtensions
 {
     /// <summary><c>Some</c> and the value matches. Rust: <c>Option::is_some_and</c>.</summary>

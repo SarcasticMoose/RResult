@@ -4,6 +4,7 @@ using RResults.Options;
 
 namespace RResults.Extensions.Functional.Options;
 
+/// <summary>Span views of an option's value.</summary>
 public static class AsSliceExtensions
 {
     /// <summary>A span with the value, or an empty span on <c>None</c>.</summary>

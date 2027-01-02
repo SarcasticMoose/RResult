@@ -2,6 +2,7 @@ using RResults.Options;
 
 namespace RResults.Extensions.Functional.Options;
 
+/// <summary>Transforms the value of an option.</summary>
 public static class OptionMapExtensions
 {
     /// <summary>Maps the value if <c>Some</c>. Rust: <c>Option::map</c>.</summary>

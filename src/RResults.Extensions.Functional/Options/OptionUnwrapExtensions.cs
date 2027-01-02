@@ -2,6 +2,7 @@ using RResults.Options;
 
 namespace RResults.Extensions.Functional.Options;
 
+/// <summary>Gets the value out of an option, with a fallback for <c>None</c>.</summary>
 public static class OptionUnwrapExtensions
 {
     /// <summary>The value, or <paramref name="value"/> on <c>None</c>. Rust: <c>Option::unwrap_or</c>.</summary>

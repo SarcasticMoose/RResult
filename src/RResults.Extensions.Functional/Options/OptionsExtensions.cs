@@ -3,6 +3,7 @@ using RResults.Results;
 
 namespace RResults.Extensions.Functional.Options;
 
+/// <summary><c>Expect</c> and conversions from an option to a result.</summary>
 public static class OptionsExtensions
 {
     /// <summary>Returns the contained value if the <see cref="Option{T}"/> is <c>Some</c>.</summary>

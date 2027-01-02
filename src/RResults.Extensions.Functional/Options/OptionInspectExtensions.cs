@@ -2,6 +2,7 @@ using RResults.Options;
 
 namespace RResults.Extensions.Functional.Options;
 
+/// <summary>Runs an action on the value without changing the option.</summary>
 public static class OptionInspectExtensions
 {
     /// <summary>Runs <paramref name="action"/> on the value if <c>Some</c>. Rust: <c>Option::inspect</c>.</summary>

@@ -2,6 +2,7 @@ using RResults.Options;
 
 namespace RResults.Extensions.Functional.Options;
 
+/// <summary>Combines two options into one.</summary>
 public static class OptionZipExtensions
 {
     /// <summary><c>Some((a, b))</c> when both are <c>Some</c>. Rust: <c>Option::zip</c>.</summary>

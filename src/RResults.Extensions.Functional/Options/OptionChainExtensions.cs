@@ -2,6 +2,7 @@ using RResults.Options;
 
 namespace RResults.Extensions.Functional.Options;
 
+/// <summary>Combinators that chain, filter or replace options. Rust: <c>and_then</c>, <c>and</c>, <c>or</c>, <c>or_else</c>, <c>xor</c>, <c>filter</c>, <c>flatten</c>.</summary>
 public static class OptionChainExtensions
 {
     /// <summary><paramref name="other"/> if <c>Some</c>, else <c>None</c>. Rust: <c>Option::and</c>.</summary>

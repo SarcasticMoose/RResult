@@ -21,6 +21,7 @@ public readonly struct OptionEnumerable<T> : IEnumerable<T>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
+    /// <summary>Allocation-free enumerator over the option's value, if any.</summary>
     public struct Enumerator : IEnumerator<T>
     {
         private readonly bool _hasValue;
@@ -35,10 +36,12 @@ public readonly struct OptionEnumerable<T> : IEnumerable<T>
             _pending = hasValue;
         }
 
+        /// <summary>The current value.</summary>
         public readonly T Current => _current;
 
         readonly object? IEnumerator.Current => _current;
 
+        /// <summary>Moves to the value; returns <c>false</c> once it has been read or when there is none.</summary>
         public bool MoveNext()
         {
             if (!_pending)
@@ -52,12 +55,14 @@ public readonly struct OptionEnumerable<T> : IEnumerable<T>
             return true;
         }
 
+        /// <summary>Moves back to before the value.</summary>
         public void Reset()
         {
             _pending = _hasValue;
             _current = default!;
         }
 
+        /// <summary>Does nothing; the enumerator holds no resources.</summary>
         public readonly void Dispose()
         {
         }

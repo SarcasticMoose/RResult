@@ -5,6 +5,7 @@ using RResults.Options;
 
 namespace RResults.Extensions.Functional.Options;
 
+/// <summary>Operations on sequences of options.</summary>
 public static class OptionEnumerableExtensions
 {
     /// <summary>All values, or <c>None</c> if any element is <c>None</c>. Rust: <c>collect::&lt;Option&lt;Vec&lt;T&gt;&gt;&gt;()</c>.</summary>
