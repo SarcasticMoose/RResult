@@ -63,7 +63,10 @@ export default function Footer(): ReactNode {
 
       <div className={styles.bottom}>
         <span>© {new Date().getFullYear()} RResults</span>
-        <span>Apache-2.0 · built with Docusaurus</span>
+        <span>
+          <Link href="https://github.com/SarcasticMoose/RResults/blob/master/LICENSE">Apache-2.0</Link> · built with
+          Docusaurus
+        </span>
       </div>
     </footer>
   );
