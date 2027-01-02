@@ -3,7 +3,7 @@
         <Authors>SarcasticMoose</Authors>
         <Copyright>Copyright © 2025-$([System.DateTime]::UtcNow.Year) SarcasticMoose</Copyright>
         <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-        <PackageProjectUrl>https://github.com/SarcasticMoose/RResults</PackageProjectUrl>
+        <PackageProjectUrl>https://sarcasticmoose.github.io/RResults/</PackageProjectUrl>
         <RepositoryUrl>https://github.com/SarcasticMoose/RResults</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <PackageTags>result;option;rust;functional;error-handling;union</PackageTags>
