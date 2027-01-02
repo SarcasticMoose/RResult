@@ -1,0 +1,59 @@
+---
+title: "RR0001: Reading Value on a union boxes"
+sidebar_label: RR0001
+description: Option<T>.Value and Result<T, TError>.Value allocate a boxed case on every read.
+---
+
+# RR0001: Reading `Value` on a union boxes
+
+| Category | Severity |
+|---|---|
+| Performance | Warning |
+
+`Option<T>` and `Result<T, TError>` are C# unions, and the union contract requires a `Value` property that returns the current case as `object`. Every read boxes a new `Some<T>`, `None`, `Ok<T>` or `Err<TError>` on the heap, and you have to cast the result back before you can use it.
+
+Only the compiler needs the property. RR0001 reports every read of it that you write yourself:
+
+```csharp
+Option<int> option = Option<int>.Some(42);
+
+var boxed = option.Value; // RR0001: Reading 'Option<int>.Value' allocates a boxed case on every access
+```
+
+## How to fix it
+
+Read the case with an API that doesn't allocate:
+
+```csharp
+// Pattern matching
+if (option is Some<int> some)
+{
+    Console.WriteLine(some.Value);
+}
+
+var text = option switch
+{
+    Some<int>(var value) => value.ToString(),
+    None => "nothing",
+};
+
+// TryGetValue
+if (option.TryGetValue(out Some<int> found))
+{
+    Console.WriteLine(found.Value);
+}
+
+// Match
+var doubled = option.Match(some: v => v * 2, none: () => 0);
+
+// UnwrapOrThrow, only where an empty option is a bug (RR0010 reports it in Release builds)
+var number = option.UnwrapOrThrow();
+```
+
+For `Result<T, TError>`, match on `Ok<T>` / `Err<TError>`, call `TryGetValue(out Ok<T>)` or `TryGetValue(out Err<TError>)`, or use `Match` and `UnwrapOrThrow()`.
+
+## What is not reported
+
+- **Pattern matching on the union.** When you write `option is Some<int> s` or a `switch` over the cases, the compiler may read `Value` in the code it generates. The analyzer ignores those reads.
+- **`Value` on the cases.** `Some<T>.Value` and `Ok<T>.Value` are plain typed properties that don't allocate. Only `Value` on `Option<T>` and `Result<T, TError>` is reported.
+- **Other types.** `Nullable<T>.Value` and any other `Value` property are left alone.
