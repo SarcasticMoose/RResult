@@ -5,6 +5,7 @@ using System.Text.Json;
 
 namespace RResults.Results.Errors;
 
+/// <summary>Formatting helpers for <see cref="IError"/>.</summary>
 public static class ErrorExtensions
 {
     private static readonly JsonWriterOptions WriterOptions = new() { Indented = true };
