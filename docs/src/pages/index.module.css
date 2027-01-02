@@ -389,28 +389,45 @@
    STATUS LINE
 ──────────────────────────────────────────── */
 
+/* A strip of stat cells with its own surface, so it reads as data, not body text.
+   Cells share 1px gaps over the border color, which draws the dividers. */
 .status {
-  display: flex;
-  flex-wrap: wrap;
-  margin: -1rem 0 0;
-  font-size: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(245, 230, 216, 0.14);
+  border-top: 2px solid var(--rr-orange);
+  border-radius: 6px;
+  background: rgba(245, 230, 216, 0.1);
 }
 .statusItem {
   display: flex;
-  gap: 0.5rem;
-  padding: 0.2rem 1.1rem;
-  border-left: 1px dashed rgba(245, 230, 216, 0.15);
-}
-.statusItem:first-child {
-  padding-left: 0;
-  border-left: 0;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.95rem 1.1rem 1rem;
+  background: var(--rr-bg-deep);
 }
 .status dt {
-  color: rgba(245, 230, 216, 0.4);
+  color: rgba(245, 230, 216, 0.45);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 .status dd {
+  overflow: hidden;
   margin: 0;
   color: var(--rr-cream);
+  font-family: var(--rr-font-pixel);
+  font-size: 1.45rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.statusItem:first-child dd {
+  color: var(--rr-orange);
 }
 
 /* ─────────────────────────────────────────────
@@ -528,6 +545,12 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
   }
+  .statusItem {
+    padding: 0.8rem 0.85rem 0.85rem;
+  }
+  .status dd {
+    font-size: 1.15rem;
+  }
   .pkg {
     grid-template-columns: 2rem minmax(0, 1fr);
   }
@@ -552,11 +575,11 @@
     border-left: 0;
   }
   .status {
-    row-gap: 0.4rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .statusItem:nth-child(4) {
-    padding-left: 0;
-    border-left: 0;
+  /* Five cells in two columns: the first (version) spans the full row */
+  .statusItem:first-child {
+    grid-column: 1 / -1;
   }
 }
 
