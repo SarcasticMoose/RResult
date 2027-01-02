@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using RResults.Options;
 
 namespace RResults.Extensions.Functional.Options.Async;
@@ -6,6 +7,13 @@ namespace RResults.Extensions.Functional.Options.Async;
 public static class OptionCollectionAsync
 {
     /// <summary>Applies an async selector one element at a time; returns all values, or <c>None</c> at the first <c>None</c>.</summary>
+    public static ValueTask<Option<T[]>> TraverseAsync<TSource, T>(
+        this IEnumerable<TSource> source,
+        Func<TSource, Task<Option<T>>> selector)
+        => source.TraverseAsync(item => new ValueTask<Option<T>>(selector(item)));
+
+    /// <summary>Applies an async selector one element at a time; returns all values, or <c>None</c> at the first <c>None</c>.</summary>
+    [OverloadResolutionPriority(1)]
     public static async ValueTask<Option<T[]>> TraverseAsync<TSource, T>(
         this IEnumerable<TSource> source,
         Func<TSource, ValueTask<Option<T>>> selector)
