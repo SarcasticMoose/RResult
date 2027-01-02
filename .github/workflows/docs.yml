@@ -1,8 +1,8 @@
 name: Docs
 
-# The site is deployed by the release pipeline (publish.yml calls this workflow with the released
-# tag), so it always describes the version on NuGet. Pull requests only build it; run it by hand
-# to redeploy master, e.g. after fixing a typo.
+# The site is deployed by the release pipeline (publish.yml calls this workflow after every push to
+# master): from the released tag when a release was made, otherwise from master. Pull requests only
+# build it; run it by hand to redeploy master.
 on:
   pull_request:
     branches: [master]
@@ -14,9 +14,10 @@ on:
   workflow_call:
     inputs:
       version:
-        description: Released tag (e.g. v2.1.0) to build the docs from
+        description: Released tag (e.g. v2.1.0) to build the docs from; empty builds the pushed commit
         type: string
-        required: true
+        required: false
+        default: ''
 
 # One deployment at a time; a newer run waits instead of cancelling a running deploy.
 concurrency:
