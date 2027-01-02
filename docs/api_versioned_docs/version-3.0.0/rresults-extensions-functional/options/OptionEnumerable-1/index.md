@@ -1,0 +1,23 @@
+---
+title: "OptionEnumerable<T> structure"
+sidebar_label: "OptionEnumerable<T>"
+---
+
+# OptionEnumerable&lt;T&gt; structure
+
+Zero or one values, returned by `AsEnumerable`. `foreach` uses the struct [`Enumerator`](../OptionEnumerable-1-Enumerator-1/index.md).
+
+```csharp
+public struct OptionEnumerable<T> : IEnumerable<T>
+```
+
+## Public Members
+
+| name | description |
+| --- | --- |
+| [GetEnumerator](./GetEnumerator.md)() | Allocation-free enumerator for `foreach`. |
+| struct [Enumerator&lt;T&gt;](../OptionEnumerable-1-Enumerator-1/index.md) | Allocation-free enumerator over the option's value, if any. |
+
+## See Also
+
+* namespace [RResults.Extensions.Functional.Options](../../index.md)

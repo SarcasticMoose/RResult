@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "start": "docusaurus start",
-    "start:host": "docusaurus start --host 0.0.0.0",
-    "build": "docusaurus build",
+    "api": "bun scripts/generate-api.ts",
+    "start": "bun run api && docusaurus start",
+    "start:host": "bun run api && docusaurus start --host 0.0.0.0",
+    "build": "bun run api && docusaurus build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
