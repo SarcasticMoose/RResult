@@ -1,0 +1,35 @@
+---
+title: "RR0006: Option of a nullable type"
+sidebar_label: RR0006
+description: Option<string?> and Option<int?> describe a Some that holds null, which cannot exist.
+---
+
+# RR0006: Option of a nullable type
+
+| Category | Severity |
+|---|---|
+| Design | Warning |
+
+`Option<T>` already represents a missing value with `None`, and it turns `null` into `None`. A nullable type argument adds a second way to say "missing", and it suggests a `Some` holding `null` that the option never produces:
+
+```csharp
+Option<string?> name;          // RR0006: use 'Option<string>'
+Option<int?> age;              // RR0006: use 'Option<int>'
+Option<Nullable<int>> height;  // RR0006: use 'Option<int>'
+```
+
+With `Option<string?>`, the value you get from `Some<string?>` is typed as nullable, so the compiler asks for `null` checks that can never succeed.
+
+## How to fix it
+
+Drop the `?`:
+
+```csharp
+Option<string> name;
+Option<int> age;
+```
+
+## What is not reported
+
+- Nullable types inside other type arguments, such as `Option<List<string?>>` or `Result<int?, string>`.
+- Generic code such as `Option<T>` where `T` later turns out to be `string?`. The analyzer reports only what is written at the use site.

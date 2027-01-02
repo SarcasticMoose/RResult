@@ -1,0 +1,48 @@
+---
+title: "RR0009: Checked before unwrap"
+sidebar_label: RR0009
+description: UnwrapOrThrow or Expect inside a branch that already checked IsSome or IsOk.
+---
+
+# RR0009: Checked before unwrap
+
+| Category | Severity |
+|---|---|
+| Style | Suggestion |
+
+Checking `IsSome` and then calling `UnwrapOrThrow` checks the case twice. It also leaves a throwing call in the code, which stops being safe as soon as someone moves it out of the `if`:
+
+```csharp
+if (option.IsSome)
+{
+    Use(option.UnwrapOrThrow()); // RR0009
+}
+
+var n = result.IsOk ? result.Expect("checked") : 0;             // RR0009
+var e = result.IsError ? result.UnwrapErrorOrThrow() : "none"; // RR0009
+```
+
+The analyzer reports `UnwrapOrThrow` and `Expect` under `IsSome` or `IsOk`, and `UnwrapErrorOrThrow` and `ExpectError` under `IsError`, when the check and the call use the same local, parameter or field. It also looks inside conditions joined with `&&`.
+
+## How to fix it
+
+Pattern matching checks the case and gives you the value in one step:
+
+```csharp
+if (option is Some<int> some)
+{
+    Use(some.Value);
+}
+
+var n = result is Ok<int> ok ? ok.Value : 0;
+var e = result is Err<string> err ? err.Error : "none";
+```
+
+`TryGetValue(out Some<T>)`, `TryGetValue(out Ok<T>)` and `TryGetValue(out Err<TError>)` work the same way.
+
+## What is not reported
+
+- An unwrap in the `else` branch, such as `option.IsNone ? 0 : option.UnwrapOrThrow()`.
+- A check on one variable and an unwrap of another.
+- An unwrap inside a lambda or local function in the branch, which may run later.
+- Guard clauses such as `if (option.IsNone) return;` followed by an unwrap.
