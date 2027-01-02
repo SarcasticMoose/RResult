@@ -221,10 +221,13 @@ try {
     const binDir = path.join(work, 'bin', assembly);
     const rawDir = path.join(work, 'md', assembly);
 
+    // Restore on its own: global properties passed to `dotnet build` also reach its implicit restore,
+    // which then failed on CI (MSB4181, "RestoreTask returned false but did not log an error").
+    run('dotnet', ['restore', pkg.project, '--nologo', '-v', 'minimal'], srcRoot);
     run('dotnet', [
-      'build', pkg.project, '-c', 'Release', '-o', binDir, '--nologo', '-v', 'quiet',
-      // Older tags don't set these in their projects; the reference needs the XML file either way.
-      '-p:GenerateDocumentationFile=true', '-p:NoWarn=CS1591',
+      'build', pkg.project, '--no-restore', '-c', 'Release', '-o', binDir, '--nologo', '-v', 'minimal',
+      // Older tags don't set it in their projects; the reference needs the XML file either way.
+      '-p:GenerateDocumentationFile=true',
     ], srcRoot);
 
     copySharedFrameworks(pkg.project, binDir);
