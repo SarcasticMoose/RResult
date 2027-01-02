@@ -21,8 +21,8 @@ The build reads the package list from the `.csproj` files in `../src` and the la
 
 ## Deploy
 
-The release pipeline ([`publish.yml`](../.github/workflows/publish.yml)) deploys the docs to GitHub Pages after the packages are on NuGet. It calls [`docs.yml`](../.github/workflows/docs.yml) with the released tag, so the site always matches the latest release. Pull requests that touch `docs/` only build the site.
+The release pipeline ([`publish.yml`](../.github/workflows/publish.yml)) runs on every push to `master` and deploys the docs to GitHub Pages through [`docs.yml`](../.github/workflows/docs.yml). When the push makes a release, the site is built from the new tag after the packages are on NuGet; otherwise it is built from `master`. Docs commits never make a release on their own. Pull requests that touch `docs/` only build the site.
 
-To redeploy from `master` without a release, for example after fixing a typo, run the **Docs** workflow by hand (Actions → Docs → Run workflow).
+To redeploy by hand, run the **Docs** workflow (Actions → Docs → Run workflow).
 
 The repository's Pages source must be set to **GitHub Actions** (Settings → Pages → Build and deployment).
