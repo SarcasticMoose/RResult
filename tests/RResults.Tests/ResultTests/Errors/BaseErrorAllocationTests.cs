@@ -1,5 +1,4 @@
 using RResults.Results.Errors;
-using RResults.Results.Errors.Extensions;
 
 namespace RResults.Tests.ResultTests.Errors;
 

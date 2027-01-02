@@ -1,5 +1,3 @@
-using RResults.Results.Errors.Extensions;
-
 namespace RResults.Results.Errors;
 
 public abstract class BaseError : IError

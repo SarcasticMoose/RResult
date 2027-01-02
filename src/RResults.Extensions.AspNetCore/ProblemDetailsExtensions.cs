@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 using RResults.Results.Errors;
-using RResults.Results.Errors.Extensions;
 
 namespace RResults.Extensions.AspNetCore;
 

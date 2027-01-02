@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
-namespace RResults.Results.Errors.Extensions;
+namespace RResults.Results.Errors;
 
 public static class ErrorExtensions
 {
