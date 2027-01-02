@@ -63,8 +63,8 @@ public class AsyncTests
     [Test]
     public async Task MatchAsync_OnResult()
     {
-        var text = await Ok(1).MatchAsync(x => Task.FromResult($"ok {x}"), e => Task.FromResult($"err {e.Message}"));
-        await Assert.That(text).IsEqualTo("ok 1");
+        ValueTask<string> pending = Ok(1).MatchAsync(x => Task.FromResult($"ok {x}"), e => Task.FromResult($"err {e.Message}"));
+        await Assert.That(await pending).IsEqualTo("ok 1");
     }
 
     [Test]
@@ -126,13 +126,13 @@ public class AsyncTests
     [Test]
     public async Task TryAsync_CatchesException_ButRethrowsCancellation()
     {
-        var ok = await AsyncResult.TryAsync(() => Task.FromResult(1), ex => new TestBaseError(ex.Message));
-        var err = await AsyncResult.TryAsync<int, TestBaseError>(
+        var ok = await Result.TryAsync(() => Task.FromResult(1), ex => new TestBaseError(ex.Message));
+        var err = await Result.TryAsync<int, TestBaseError>(
             () => Task.FromException<int>(new IOException("disk")), ex => new TestBaseError(ex.Message));
 
         await Assert.That(ok.UnwrapOrThrow()).IsEqualTo(1);
         await Assert.That(err.UnwrapErrorOrThrow().Message).IsEqualTo("disk");
-        await Assert.That(async () => await AsyncResult.TryAsync<int, TestBaseError>(
+        await Assert.That(async () => await Result.TryAsync<int, TestBaseError>(
                 () => Task.FromCanceled<int>(new CancellationToken(true)), _ => new TestBaseError()))
             .Throws<TaskCanceledException>();
     }

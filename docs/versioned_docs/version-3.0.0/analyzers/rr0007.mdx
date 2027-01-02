@@ -1,0 +1,33 @@
+---
+title: "RR0007: Use AndThen instead of Map returning a Result"
+sidebar_label: RR0007
+description: Map with a mapping that returns a Result builds a nested Result; AndThen chains it.
+---
+
+# RR0007: Use `AndThen` instead of `Map` returning a `Result`
+
+| Category | Severity |
+|---|---|
+| Style | Suggestion |
+
+`Map` wraps whatever the mapping returns in `Ok`. When the mapping can fail and returns a `Result` itself, you get a `Result` inside a `Result`, which then needs `Flatten` or a second match:
+
+```csharp
+Result<int, string> Parse(string text) { ... }
+
+Result<Result<int, string>, string> nested = input.Map(Parse); // RR0007
+Result<int, string> flat = input.Map(Parse).Flatten();         // RR0007
+```
+
+## How to fix it
+
+Use `AndThen`, or `AndThenAsync` in place of `MapAsync`. It runs the mapping on success and returns its result as it is:
+
+```csharp
+Result<int, string> parsed = input.AndThen(Parse);
+```
+
+## What is not reported
+
+- A mapping that returns a `Result` with a different error type, such as `Result<int, ParseError>` inside `Result<string, string>`. `AndThen` needs the same error type, so you have to map the error first.
+- `Map` with a mapping that returns a plain value.

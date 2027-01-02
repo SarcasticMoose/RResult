@@ -53,6 +53,7 @@ Unlike an option, a result has no sensible empty state. `default(Result<T, TErro
 | `IsError` | `true` for the `Err` case |
 | `HasValue` | `false` only for an uninitialized `default` result |
 | `Match(ok, error)` | the result of the function for the current case |
+| `UnwrapOrThrow()` | the value, or throws `InvalidOperationException` on an error or on `default` |
 | `Ok()` | the value as `Some`, or `None` on failure |
 | `Error()` | the error as `Some`, or `None` on success |
 | `TryGetValue(out Ok<T>)` / `TryGetValue(out Err<TError>)` | `true` and the case when it matches |
@@ -79,9 +80,13 @@ var message = Parse(input).Match(
     error: e => $"failed: {e}");
 ```
 
+:::warning
+`UnwrapOrThrow()` throws on an error. Use it only where an error is a bug. Everywhere else, use pattern matching or `Match`, which can't fail.
+:::
+
 ## Chaining steps
 
-Most code makes more than one call that can fail. [`RResults.Extensions.Functional`](../extensions/functional.mdx) adds Rust's combinators, so you can chain those calls without a `switch` after each one. Picture a result moving along one of two tracks, Ok and Err. Each step works on one track only, and a result on the other track passes through it unchanged.
+Most code makes more than one call that can fail. [`RResults.Extensions.Functional`](../extensions/functional/result.mdx) adds Rust's combinators, so you can chain those calls without a `switch` after each one. Picture a result moving along one of two tracks, Ok and Err. Each step works on one track only, and a result on the other track passes through it unchanged.
 
 ```csharp
 using RResults.Extensions.Functional.Results;
@@ -103,7 +108,7 @@ Pick an input and step through the chain:
 | `Inspect(f)` / `InspectError(f)` | Ok / Err | calls `f` for logging and returns the result unchanged |
 | `UnwrapOr(fallback)` | both | returns the value, or `fallback` on failure |
 
-The main combinators also have `Async` versions for `Task<Result>`. See [Async](../extensions/functional.mdx#async).
+The main combinators also have `Async` versions that return `ValueTask` and work on `Task<Result>` and `ValueTask<Result>`. See [Async](../extensions/functional/result.mdx#async).
 
 ## Result and Option
 
@@ -121,4 +126,4 @@ Going the other way, you turn an option into a result by supplying the error for
 - **`OkOr(error)`** turns `Some(v)` into `Ok(v)` and `None` into `Err(error)`.
 - **`OkOrElse(() => error)`** does the same, but creates the error only when the option is `None`. Use it when building the error is expensive.
 
-Both come from `RResults.Extensions.Functional` (`using RResults.Extensions.Functional.Option;`).
+Both come from `RResults.Extensions.Functional` (`using RResults.Extensions.Functional.Options;`).

@@ -160,10 +160,10 @@ result.ToHttpResult(); // 400 for ValidationError
 
 ### Options: `None` is always 404
 
-`Option<T>.ToHttpResult()` has no error to read a status code from, so `None` is always `404 Not Found` with an empty body. To send a different status code, or a problem-details body that says what was not found, turn the option into a result first with `OkOr` from [`RResults.Extensions.Functional`](./functional.mdx#option):
+`Option<T>.ToHttpResult()` has no error to read a status code from, so `None` is always `404 Not Found` with an empty body. To send a different status code, or a problem-details body that says what was not found, turn the option into a result first with `OkOr` from [`RResults.Extensions.Functional`](./functional/option.mdx):
 
 ```csharp
-using RResults.Extensions.Functional.Option;
+using RResults.Extensions.Functional.Options;
 
 app.MapGet("/users/{id}", (int id, UserService users) =>
     users.TryFind(id)

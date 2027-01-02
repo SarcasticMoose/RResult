@@ -16,7 +16,9 @@ public interface IResult
 public interface IResult<T, TError> : IResult
     where TError : notnull
 {
+    /// <summary>The value as <c>Some</c>, otherwise <c>None</c>.</summary>
     public Option<T> Ok();
+    /// <summary>The error as <c>Some</c>, otherwise <c>None</c>.</summary>
     public Option<TError> Error();
 }
 

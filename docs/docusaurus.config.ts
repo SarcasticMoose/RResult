@@ -1,8 +1,8 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
-import fs from 'node:fs';
 import path from 'node:path';
+import { discoverPackages } from './scripts/packages';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -18,37 +18,6 @@ async function fetchLatestNugetVersion(packageId: string, fallback: string): Pro
 }
 
 export type NugetPackage = { id: string; description: string };
-
-function decodeXml(text: string): string {
-  return text
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, '&');
-}
-
-// The published packages, read from the projects in ../src so the docs never list them by hand:
-// every project with a <PackageId> that is not <IsPackable>false</IsPackable>. The core package comes first.
-function discoverPackages(corePackageId: string): NugetPackage[] {
-  const srcDir = path.resolve(__dirname, '../src');
-  const packages: NugetPackage[] = [];
-
-  for (const dir of fs.readdirSync(srcDir, { withFileTypes: true })) {
-    if (!dir.isDirectory()) continue;
-    const projectDir = path.join(srcDir, dir.name);
-    for (const file of fs.readdirSync(projectDir).filter(f => f.endsWith('.csproj'))) {
-      const xml = fs.readFileSync(path.join(projectDir, file), 'utf8');
-      const tag = (name: string) => xml.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`))?.[1].trim();
-      const id = tag('PackageId');
-      if (!id || tag('IsPackable')?.toLowerCase() === 'false') continue;
-      packages.push({ id, description: decodeXml(tag('Description') ?? '') });
-    }
-  }
-
-  return packages.sort((a, b) =>
-    a.id === corePackageId ? -1 : b.id === corePackageId ? 1 : a.id.localeCompare(b.id));
-}
 
 // Self-hosted fonts in static/fonts, copied from @fontsource-variable/geist{,-mono} 6.0.2 and
 // @fontsource/geist-pixel 6.0.1 (OFL in static/fonts/OFL.txt).
@@ -115,7 +84,8 @@ const fontHeadTags: Config['headTags'] = [
 export default async function createConfig(): Promise<Config> {
   // The release pipeline passes the version it just published: NuGet may not list it yet.
   const packageVersion = process.env.RRESULTS_VERSION || await fetchLatestNugetVersion('RResults', '2.0.0');
-  const packages = discoverPackages('RResults');
+  const packages: NugetPackage[] = discoverPackages(path.resolve(__dirname, '..'), 'RResults')
+    .map(({ id, description }) => ({ id, description }));
 
   return {
     title: 'RResults',
@@ -138,6 +108,9 @@ export default async function createConfig(): Promise<Config> {
 
     onBrokenLinks: 'throw',
     markdown: {
+      // .mdx pages are MDX; the generated API reference (.md) is plain CommonMark, so the generics,
+      // braces and HTML comments in it need no escaping.
+      format: 'detect',
       hooks: {
         onBrokenMarkdownLinks: 'warn',
       },
@@ -156,7 +129,8 @@ export default async function createConfig(): Promise<Config> {
             sidebarPath: './sidebars.ts',
             // Versioning: https://docusaurus.io/docs/versioning
             // The newest release in versions.json is served at /docs; `docs/` is the unreleased "Next".
-            // Before releasing, snapshot the docs with `bun run docusaurus docs:version X.Y.Z`.
+            // Before releasing, snapshot the docs and the API reference:
+            // `bun run api && bun run docusaurus docs:version X.Y.Z && bun run docusaurus docs:version:api X.Y.Z`.
             includeCurrentVersion: true,
             versions: {
               current: { label: 'Next', path: 'next' },
@@ -171,6 +145,22 @@ export default async function createConfig(): Promise<Config> {
     ],
 
     plugins: [
+      // API reference generated from the XML doc comments (scripts/generate-api.ts writes api/ before
+      // every start and build). Versioned like the docs: snapshot it with
+      // `bun run docusaurus docs:version:api X.Y.Z` after regenerating, next to docs:version.
+      [
+        '@docusaurus/plugin-content-docs',
+        {
+          id: 'api',
+          path: 'api',
+          routeBasePath: 'api',
+          sidebarPath: './sidebars-api.ts',
+          includeCurrentVersion: true,
+          versions: {
+            current: { label: 'Next', path: 'next' },
+          },
+        },
+      ],
       // Indexes every docs version; each hit shows the version it comes from.
       [require.resolve('docusaurus-lunr-search'), { highlightResult: true }],
     ],
@@ -198,7 +188,15 @@ export default async function createConfig(): Promise<Config> {
             label: 'Docs',
           },
           {
-            type: 'docsVersionDropdown',
+            type: 'docSidebar',
+            sidebarId: 'apiSidebar',
+            docsPluginId: 'api',
+            position: 'left',
+            label: 'API',
+          },
+          // The versions of whichever section is open: Docs or API.
+          {
+            type: 'custom-contextualVersionDropdown',
             position: 'right',
           },
         ],

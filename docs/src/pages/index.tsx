@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
@@ -62,6 +62,43 @@ function useCopy(text: string) {
   return { copied, copy };
 }
 
+const TITLE_LINES = ['Stop throwing.', 'Start returning.'];
+
+// Types the title out one character at a time. Pure CSS: every character is in the
+// markup from the start (hidden, so nothing shifts) and gets its own animation delay.
+// Words stay in nowrap spans so a line can still wrap, but only between words.
+function TypedTitle() {
+  let index = 0;
+  const last = TITLE_LINES.join('').length - 1;
+
+  return (
+    <Heading as="h1" className={styles.title}>
+      <span className={styles.srOnly}>{TITLE_LINES.join(' ')}</span>
+      <span aria-hidden>
+        {TITLE_LINES.map((line, l) => (
+          <span key={line} className={clsx(styles.titleLine, l === 1 && styles.titleAccent)}>
+            {line.split(/(\s+)/).map((word, w) => (
+              <span key={w} className={styles.titleWord}>
+                {[...word].map((ch) => {
+                  const i = index++;
+                  return (
+                    <span
+                      key={i}
+                      className={clsx(styles.ch, i === last && styles.chLast)}
+                      style={{ '--i': i } as CSSProperties}>
+                      {ch}
+                    </span>
+                  );
+                })}
+              </span>
+            ))}
+          </span>
+        ))}
+      </span>
+    </Heading>
+  );
+}
+
 function Intro() {
   return (
     <div className={styles.intro}>
@@ -72,14 +109,10 @@ function Intro() {
           <span className={styles.promptBranch}>option · result</span>
           <span className={styles.cursor} aria-hidden />
         </p>
-        <Heading as="h1" className={styles.title}>
-          Stop throwing.
-          <br />
-          <span className={styles.titleAccent}>Start returning.</span>
-        </Heading>
+        <TypedTitle />
       </div>
 
-      <div className={styles.introSide}>
+      <div className={clsx(styles.introSide, styles.reveal)}>
         <p className={styles.lead}>
           Rust's <code>Option&lt;T&gt;</code> and <code>Result&lt;T, TError&gt;</code> for C#. A method returns its
           error instead of throwing it, so the caller sees the failure in the signature. Pattern matching doesn't

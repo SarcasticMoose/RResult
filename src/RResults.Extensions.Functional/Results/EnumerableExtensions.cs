@@ -5,6 +5,7 @@ using RResults.Results;
 
 namespace RResults.Extensions.Functional.Results;
 
+/// <summary>Operations on sequences of results.</summary>
 public static class EnumerableExtensions
 {
     /// <summary>All values, or the first error. Rust: <c>collect::&lt;Result&lt;Vec&lt;T&gt;, E&gt;&gt;()</c>.</summary>
@@ -178,5 +179,49 @@ public static class EnumerableExtensions
         {
             ArrayPool<T>.Shared.Return(buffer, clear);
         }
+    }
+
+    /// <summary>Yields the value of each <c>Ok</c> and skips each <c>Err</c>. Rust: <c>flatten</c> over results.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when an element is a <c>default</c> result.</exception>
+    public static IEnumerable<T> Values<T, TError>(this IEnumerable<Result<T, TError>> results)
+        where T : notnull
+        where TError : notnull
+    {
+        foreach (var result in results)
+        {
+            if (result.IsOk) yield return result._value!;
+            else if (!result.IsError) throw ResultGuard.NotInitialized();
+        }
+    }
+
+    /// <summary>Yields the error of each <c>Err</c> and skips each <c>Ok</c>.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when an element is a <c>default</c> result.</exception>
+    public static IEnumerable<TError> Errors<T, TError>(this IEnumerable<Result<T, TError>> results)
+        where T : notnull
+        where TError : notnull
+    {
+        foreach (var result in results)
+        {
+            if (result.IsError) yield return result._error!;
+            else if (!result.IsOk) throw ResultGuard.NotInitialized();
+        }
+    }
+
+    /// <summary>Splits the results into the values of the <c>Ok</c> ones and the errors of the <c>Err</c> ones, keeping their order.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when an element is a <c>default</c> result.</exception>
+    public static (T[] Values, TError[] Errors) Partition<T, TError>(this IEnumerable<Result<T, TError>> results)
+        where T : notnull
+        where TError : notnull
+    {
+        var values = new List<T>();
+        var errors = new List<TError>();
+        foreach (var result in results)
+        {
+            if (result.IsOk) values.Add(result._value!);
+            else if (result.IsError) errors.Add(result._error!);
+            else throw ResultGuard.NotInitialized();
+        }
+
+        return (values.ToArray(), errors.ToArray());
     }
 }

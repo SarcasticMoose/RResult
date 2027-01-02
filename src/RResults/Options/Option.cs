@@ -40,8 +40,10 @@ public readonly struct Option<T> : IUnion
     /// <summary>An empty option.</summary>
     public static Option<T> None => default;
 
+    /// <summary>Wraps a <c>Some</c> case; <c>Some(null)</c> becomes <c>None</c>.</summary>
     public static implicit operator Option<T>(Some<T> some) => new(some);
 
+    /// <summary>Converts the <c>None</c> case to an empty option.</summary>
     public static implicit operator Option<T>(Options.None none) => default;
 
     /// <summary>Whether the option is <c>Some</c>.</summary>
@@ -58,12 +60,16 @@ public readonly struct Option<T> : IUnion
     [EditorBrowsable(EditorBrowsableState.Never)]
     public object Value => _isSome ? new Some<T>(_value) : new Options.None();
 
+    /// <summary>Gets the <c>Some</c> case.</summary>
+    /// <returns><c>true</c> when the option is <c>Some</c>.</returns>
     public bool TryGetValue(out Some<T> value)
     {
         value = new Some<T>(_value);
         return _isSome;
     }
 
+    /// <summary>Gets the <c>None</c> case.</summary>
+    /// <returns><c>true</c> when the option is <c>None</c>.</returns>
     public bool TryGetValue(out Options.None value)
     {
         value = default;
@@ -81,6 +87,7 @@ public readonly struct Option<T> : IUnion
     /// <summary>Enumerates the value once when <c>Some</c>; allocation-free <c>foreach</c>.</summary>
     public OptionEnumerator<T> GetEnumerator() => new(this);
 
+    /// <summary>Returns <paramref name="some"/> applied to the value, or the result of <paramref name="none"/>.</summary>
     public TResult Match<TResult>(
         Func<T, TResult> some,
         Func<TResult> none)

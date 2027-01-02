@@ -2,6 +2,7 @@ using RResults.Results;
 
 namespace RResults.Extensions.Functional.Results;
 
+/// <summary>Combinators that chain or recover results. Rust: <c>and_then</c>, <c>and</c>, <c>or</c>, <c>or_else</c>, <c>flatten</c>.</summary>
 public static class ChainExtensions
 {
     /// <summary>Chains an operation that can fail. Rust: <c>Result::and_then</c>.</summary>

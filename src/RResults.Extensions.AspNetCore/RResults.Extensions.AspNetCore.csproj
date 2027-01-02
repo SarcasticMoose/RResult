@@ -6,6 +6,7 @@
         <Nullable>enable</Nullable>
         <IsAotCompatible>true</IsAotCompatible>
         <PackageId>RResults.Extensions.AspNetCore</PackageId>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <PackageTags>$(PackageTags);aspnetcore;webapi;minimal-api;problem-details</PackageTags>
         <Description>ASP.NET Core integration for RResults: turn Result&lt;T, TError&gt; and Option&lt;T&gt; into typed HTTP results, with errors as RFC 9457 ProblemDetails.</Description>
     </PropertyGroup>

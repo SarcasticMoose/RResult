@@ -10,6 +10,7 @@ const GROUPS: { title: string; links: FooterLink[] }[] = [
     title: 'docs',
     links: [
       { label: 'Installation', to: '/docs/installation' },
+      { label: 'API reference', to: '/api' },
     ],
   },
   {

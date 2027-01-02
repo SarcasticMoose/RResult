@@ -1,0 +1,43 @@
+---
+title: "RR0003: Option.HasValue is always true"
+sidebar_label: RR0003
+description: Option<T>.HasValue exists for the union contract and is true for None as well.
+---
+
+# RR0003: `Option.HasValue` is always true
+
+| Category | Severity |
+|---|---|
+| Usage | Warning |
+
+C# unions need a `HasValue` property, which tells the compiler whether the union holds a case at all. For `Option<T>`, `None` is a case, so `HasValue` is `true` for every option. On `Nullable<T>`, `HasValue` means "a value is present", and code written with that habit silently treats `None` as `Some`:
+
+```csharp
+Option<User> user = FindUser(id);
+
+if (user.HasValue) // RR0003: 'Option<User>.HasValue' is always true, also for None
+{
+    Greet(user.UnwrapOrThrow()); // throws when the user was not found
+}
+```
+
+The property is hidden from IntelliSense, but it can still be typed or copied from older code.
+
+## How to fix it
+
+Use `IsSome` or `IsNone`, or better, match the case and get the value in the same step:
+
+```csharp
+if (user.IsSome) { ... }
+
+if (user is Some<User> found)
+{
+    Greet(found.Value);
+}
+```
+
+## What is not reported
+
+- Pattern matching on the option. The compiler may read `HasValue` in the code it generates for `is` and `switch`, and the analyzer ignores those reads.
+- `Result<T, TError>.HasValue`. It is `false` for a `default` result, so it means something, though [RR0004](./rr0004.mdx) covers the usual way such a result is created.
+- `Nullable<T>.HasValue` and any other `HasValue` property.

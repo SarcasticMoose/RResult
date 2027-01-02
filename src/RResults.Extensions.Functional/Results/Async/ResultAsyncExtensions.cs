@@ -148,9 +148,9 @@ public static class ResultAsyncExtensions
 
     /// <summary>Async <c>Match</c> with <see cref="Task{TResult}"/> callbacks.</summary>
     /// <exception cref="InvalidOperationException">Thrown when the result is <c>default</c>.</exception>
-    public static Task<TResult> MatchAsync<T, TError, TResult>(this Result<T, TError> result, Func<T, Task<TResult>> ok, Func<TError, Task<TResult>> error)
+    public static ValueTask<TResult> MatchAsync<T, TError, TResult>(this Result<T, TError> result, Func<T, Task<TResult>> ok, Func<TError, Task<TResult>> error)
         where T : notnull where TError : notnull
-        => result.Match(ok, error);
+        => new(result.Match(ok, error));
 
     private static ValueTask<Result<TNew, TError>> AsOk<TNew, TError>(ValueTask<TNew> pending)
         where TError : notnull where TNew : notnull

@@ -98,10 +98,10 @@ An empty option doesn't say *why* the value is missing. When the caller needs a 
 - **`OkOr(error)`** turns `Some(v)` into `Ok(v)` and `None` into `Err(error)`.
 - **`OkOrElse(() => error)`** does the same, but creates the error only when the option is `None`. Use it when building the error is expensive.
 
-Both come from `RResults.Extensions.Functional`:
+Both come from [`RResults.Extensions.Functional`](../extensions/functional/option.mdx):
 
 ```csharp
-using RResults.Extensions.Functional.Option;
+using RResults.Extensions.Functional.Options;
 
 Result<User, string> user = FindUser(id).OkOr("user not found");
 ```

@@ -1,0 +1,112 @@
+---
+sidebar_position: 1
+title: Option<T>
+sidebar_label: Option<T>
+description: A value that may be missing, without null.
+---
+
+import { Anatomy } from '@site/src/components/TypeDiagrams';
+
+# `Option<T>`
+
+An `Option<T>` is a value that may be missing. Use it instead of `null` when "there is nothing here" is a normal outcome, such as a lookup that finds no match, an optional setting or the first element of a list that can be empty.
+
+`User FindUser(int id)` doesn't tell the caller that the user may not exist. `Option<User> FindUser(int id)` does, and the caller has to handle the empty case before it can use the user.
+
+It works like Rust's [`Option<T>`](https://doc.rust-lang.org/std/option/enum.Option.html).
+
+## What it is
+
+An option is always in one of two cases:
+
+<Anatomy type="option" />
+
+| Case | Type | Holds | Create with |
+|---|---|---|---|
+| Some | `Some<T>` | one value of type `T` | `Option<T>.Some(value)` or `new Some<T>(value)` |
+| None | `None` | nothing | `Option<T>.None` or `new None()` |
+
+`Some<T>` and `None` are `record struct` types in the `RResults.Options` namespace. They convert implicitly to `Option<T>`, so a method that returns an option can return either case directly:
+
+```csharp
+using RResults.Options;
+
+static Option<User> FindUser(int id) =>
+    users.TryGetValue(id, out var user)
+        ? new Some<User>(user)
+        : new None();
+```
+
+## What it contains
+
+`Option<T>` is a `readonly struct` built on a C# union. It stores the value inline, next to a flag that says whether the value is there, so creating and matching an option never allocates.
+
+Keep three rules in mind:
+
+- **`Some(null)` is `None`.** An option never holds `null`, so when `IsSome` is `true`, the value is not `null`.
+- **`default` is `None`.** A field, array element or `default(Option<T>)` that was never set is a valid, empty option.
+- **`HasValue` is always `true`.** It comes from the C# union contract, where it means "the union holds a case". For an option that is always true. To ask whether there is a value, use `IsSome` or `IsNone`.
+
+| Member | Returns |
+|---|---|
+| `IsSome` | `true` when the option holds a value |
+| `IsNone` | `true` when the option is empty |
+| `Match(some, none)` | the result of the function for the current case |
+| `UnwrapOrThrow()` | the value, or throws `InvalidOperationException` on `None` |
+| `TryGetValue(out Some<T>)` | `true` and the case when the option is `Some` |
+| `GetEnumerator()` | enumerates the value once on `Some`, never on `None` |
+
+## Reading the value
+
+You can only get to the value through the `Some` case, so you always have to say what happens when it's missing. The usual way is pattern matching:
+
+```csharp
+var text = option switch
+{
+    Some<int>(var value) => value.ToString(),
+    None => "nothing",
+};
+```
+
+The compiler checks that the switch covers both cases, so you don't need a `default` arm and can't forget the empty one.
+
+`Match` does the same with two functions, one per case:
+
+```csharp
+var greeting = FindUser(id).Match(
+    some: user => $"Hello, {user.Name}",
+    none: () => "Hello, stranger");
+```
+
+An option also works in `foreach`. The loop body runs once for `Some` and not at all for `None`, without allocating an enumerator:
+
+```csharp
+foreach (var user in FindUser(id))
+{
+    Console.WriteLine(user.Name);
+}
+```
+
+:::warning
+`UnwrapOrThrow()` throws on `None`. Use it only where an empty option is a bug. Everywhere else, use pattern matching or `Match`, which can't fail.
+:::
+
+## Option and Result
+
+An empty option doesn't say *why* the value is missing. When the caller needs a reason, turn the option into a [`Result`](./result.mdx) by supplying the error for the empty case:
+
+- **`OkOr(error)`** turns `Some(v)` into `Ok(v)` and `None` into `Err(error)`.
+- **`OkOrElse(() => error)`** does the same, but creates the error only when the option is `None`. Use it when building the error is expensive.
+
+Both come from [`RResults.Extensions.Functional`](../extensions/functional/option.mdx):
+
+```csharp
+using RResults.Extensions.Functional.Options;
+
+Result<User, string> user = FindUser(id).OkOr("user not found");
+```
+
+Going the other way, you can narrow a result to an option when you only need one side of it. `Result` has two methods for this:
+
+- **`result.Ok()`** turns `Ok(v)` into `Some(v)` and `Err` into `None`. The error is dropped, so use it only when you don't care why the operation failed.
+- **`result.Error()`** turns `Err(e)` into `Some(e)` and `Ok` into `None`. It keeps the error and drops the value.

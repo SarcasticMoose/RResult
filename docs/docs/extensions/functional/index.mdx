@@ -1,0 +1,26 @@
+---
+title: Functional
+sidebar_label: Overview
+description: Rust-style combinators, LINQ query syntax and async chaining for Option and Result.
+---
+
+# `RResults.Extensions.Functional`
+
+The core package gives you [`Option<T>`](../../core-types/option.mdx) and [`Result<T, TError>`](../../core-types/result.mdx), which you read with pattern matching or `Match`. That works for a single call, but several steps in a row that can fail or find nothing end up as nested `switch` expressions. This package adds the methods Rust uses instead. You transform, chain and unwrap a value in one expression, and an error or `None` skips the steps that only handle values.
+
+Each method's XML docs name the Rust function it mirrors, so `Map` on a result is `Result::map` and `Map` on an option is `Option::map`.
+
+```bash
+dotnet add package RResults.Extensions.Functional
+```
+
+## What it adds
+
+The methods for each type live in their own namespace, so you import only the ones you use.
+
+| Type | Namespace | What you get |
+|---|---|---|
+| [`Result<T, TError>`](./result.mdx) | `RResults.Extensions.Functional.Results` | Combinators, query syntax, `Result.Try` for code that throws, collections, async |
+| [`Option<T>`](./option.mdx) | `RResults.Extensions.Functional.Options` | Combinators, conversions to and from `null`, query syntax, collections, async |
+
+Both types share most method names, such as `Map`, `AndThen`, `OrElse`, `UnwrapOr`, `Sequence` and `Traverse`, and they work the same way on both. Every async method returns a `ValueTask`, which doesn't allocate when the work finishes synchronously. The async methods are in a nested `Async` namespace for each type, such as `RResults.Extensions.Functional.Results.Async`.

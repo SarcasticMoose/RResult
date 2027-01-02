@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Text.Json;
 using RResults.Results.Errors;
-using RResults.Results.Errors.Extensions;
 
 namespace RResults.Tests.ResultTests.Errors;
 

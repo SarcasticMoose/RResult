@@ -1,0 +1,41 @@
+---
+title: "RR0004: Result is not initialized"
+sidebar_label: RR0004
+description: default(Result<T, TError>) is neither Ok nor Err, and most operations throw on it.
+---
+
+# RR0004: Result is not initialized
+
+| Category | Severity |
+|---|---|
+| Usage | Warning |
+
+`Result<T, TError>` is a struct, so `default` is a valid value for it. That value holds no case: `IsOk` and `IsError` are both `false`, `Match`, `Map`, `AndThen` and `UnwrapOrThrow` throw `InvalidOperationException`, and a `switch` over the cases falls through to `default`. RR0004 reports the places where you write such a result yourself:
+
+```csharp
+Result<int, string> a = default;                 // RR0004
+var b = default(Result<int, string>);            // RR0004
+var c = new Result<int, string>();               // RR0004
+void Handle(Result<int, string> r = default) { } // RR0004
+```
+
+## How to fix it
+
+Create the result with one of its cases:
+
+```csharp
+Result<int, string> ok = Result<int, string>.Ok(42);
+Result<int, string> err = Result<int, string>.Error("not found");
+
+// or through the implicit conversions from the cases
+Result<int, string> fromOk = new Ok<int>(42);
+Result<int, string> fromErr = new Err<string>("not found");
+```
+
+For an optional parameter, use an overload or make the parameter `Result<T, TError>?`.
+
+## What is not reported
+
+- `default` of `Option<T>`. It is `None`, which is a valid option.
+- `default(T)` in generic code where `T` happens to be a result. The analyzer only sees the type parameter.
+- Fields and array elements that start out as `default`, since no expression creates them.

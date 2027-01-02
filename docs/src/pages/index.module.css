@@ -52,14 +52,31 @@
 .promptBranch {
   color: var(--accent-secondary);
 }
+/* Hidden while the title types itself out, then blinks from where the caret left off */
 .cursor {
   width: 0.55em;
   height: 1.1em;
   background: var(--rr-orange);
-  animation: blink 1.1s steps(1) infinite;
+  opacity: 0;
+  animation: blink 1.1s steps(1) var(--rr-typed-end) infinite;
 }
 @keyframes blink {
+  0% { opacity: 1; }
   50% { opacity: 0; }
+}
+
+/* ─────────────────────────────────────────────
+   ENTRANCE
+   The title types itself out, one character per --step,
+   while the rest of the page rises in right away, without waiting for it.
+──────────────────────────────────────────── */
+
+.home {
+  --rr-type-start: 0ms;
+  --rr-type-step: 32ms;
+  --rr-line-pause: 100ms;
+  /* 30 characters + the pause between lines + the last caret's blinks */
+  --rr-typed-end: calc(var(--rr-type-start) + 30 * var(--rr-type-step) + var(--rr-line-pause) + 0.7s);
 }
 
 .title {
@@ -71,8 +88,74 @@
   line-height: 1;
   letter-spacing: -0.01em;
 }
+.titleLine {
+  display: block;
+}
 .titleAccent {
+  --pause: var(--rr-line-pause);
   color: var(--rr-orange);
+}
+.titleWord {
+  white-space: nowrap;
+}
+
+/* Each character is in place from the start, only invisible, so the layout never shifts */
+.ch {
+  --at: calc(var(--rr-type-start) + var(--i) * var(--rr-type-step) + var(--pause, 0ms));
+  position: relative;
+  opacity: 0;
+  animation: chIn 1ms linear var(--at) forwards;
+}
+@keyframes chIn {
+  to { opacity: 1; }
+}
+
+/* The caret sits just after the newest character for one step, then moves on */
+.ch::after {
+  content: '';
+  position: absolute;
+  top: 0.08em;
+  bottom: 0.08em;
+  left: 100%;
+  width: 0.5em;
+  background: var(--rr-orange);
+  opacity: 0;
+  animation: caretOn var(--rr-type-step) linear var(--at);
+}
+@keyframes caretOn {
+  from, to { opacity: 1; }
+}
+/* After the last character it blinks a few times, then hands over to the prompt cursor */
+.chLast::after {
+  animation: blink 0.35s steps(1) var(--at) 2;
+}
+/* Cream caret on the orange line, so it doesn't melt into the letters */
+.titleAccent .ch::after {
+  background: var(--rr-cream);
+}
+
+.reveal,
+.inner > :nth-child(n + 2) {
+  animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.reveal { animation-delay: 0.1s; }
+.inner > :nth-child(2) { animation-delay: 0.18s; }
+.inner > :nth-child(3) { animation-delay: 0.26s; }
+.inner > :nth-child(4) { animation-delay: 0.34s; }
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .introSide {
@@ -478,7 +561,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor {
+  .cursor,
+  .ch,
+  .ch::after,
+  .reveal,
+  .inner > :nth-child(n + 2) {
     animation: none;
+  }
+  .cursor,
+  .ch {
+    opacity: 1;
   }
 }

@@ -1,0 +1,239 @@
+---
+sidebar_position: 2
+title: ASP.NET Core
+sidebar_label: ASP.NET Core
+description: Typed HTTP results and RFC 9457 problem details from Option and Result.
+---
+
+# `RResults.Extensions.AspNetCore`
+
+At some point the `Result<User, TError>` your service returns has to become an HTTP response. Without help, every endpoint repeats the same `switch`: `200` with the value, or an error status with a body. This package replaces that `switch` with one method call. Values become typed results such as `Ok<T>` and `Created<T>`, and errors become [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details.
+
+The methods return `Results<TResult1, TResult2>`, so OpenAPI documents both the success and the error response of every endpoint. They work in minimal APIs and controllers, and the package supports trimming and Native AOT.
+
+```bash
+dotnet add package RResults.Extensions.AspNetCore
+```
+
+The package references the ASP.NET Core shared framework, so add it to a web project (`Microsoft.NET.Sdk.Web`).
+
+## What it adds
+
+| Area | What you get |
+|---|---|
+| [HTTP results](#http-results) | `ToHttpResult`, `ToCreatedHttpResult`, `ToNoContentHttpResult` and their `Async` versions |
+| [Status codes](#status-codes) | `IHttpError` and the `errorStatusCode` argument, to choose the status code of an error response |
+| [Problem details](#problem-details) | `ToProblemDetails()`, with nested errors and JSON Pointers through `IPointerError` |
+
+## HTTP results
+
+Call a conversion method on the result your service returns:
+
+```csharp
+using RResults.Extensions.AspNetCore;
+
+app.MapGet("/users/{id}", async (int id, UserService users) =>
+    await users.FindAsync(id).ToHttpResultAsync());
+
+app.MapPost("/users", async (CreateUser cmd, UserService users) =>
+    await users.CreateAsync(cmd).ToCreatedHttpResultAsync(u => $"/users/{u.Id}"));
+
+app.MapDelete("/users/{id}", async (int id, UserService users) =>
+    await users.DeleteAsync(id).ToNoContentHttpResultAsync());
+```
+
+The method you call picks the success response. An error always becomes [problem details](#problem-details), with a status code chosen as described in [Status codes](#status-codes).
+
+| Method | On `Ok` / `Some` | On `Err` / `None` |
+|---|---|---|
+| `ToHttpResult()` | `200 OK` with the value | problem details |
+| `ToCreatedHttpResult(location)` | `201 Created` with the value and a `Location` header built from it | problem details |
+| `ToNoContentHttpResult()` | `204 No Content`, the value is dropped | problem details |
+| `ToHttpResult(ok, error)` | whatever `ok` returns | whatever `error` returns |
+| `Option<T>.ToHttpResult()` | `200 OK` with the value | `404 Not Found`, no body |
+
+Every method has an `Async` version for `Task<…>` and `ValueTask<…>`. A `ValueTask` that has already completed is converted without awaiting.
+
+The methods that produce problem details need `TError : IError`. For any other error type, use `ToHttpResult(ok, error)`, described [below](#any-error-type-map-it-yourself).
+
+:::warning
+All methods throw `InvalidOperationException` on `default(Result<T, TError>)`.
+:::
+
+## Status codes
+
+A success response gets its status code from the method you call: `200`, `201` or `204`. An error response gets it from one of three places, checked in this order:
+
+1. the **`errorStatusCode` argument** of the call, if you pass one;
+2. the **`StatusCode` property** of the error, if the error implements `IHttpError`;
+3. otherwise **`400 Bad Request`**.
+
+The sections below start with `IHttpError`, the one you'll use most.
+
+### Give each error type a status code
+
+Implement `IHttpError` on your error class. The interface extends `IError` with one property, `int StatusCode`, and lives in `RResults.Extensions.AspNetCore`:
+
+```csharp
+using Microsoft.AspNetCore.Http;
+using RResults.Extensions.AspNetCore;
+using RResults.Results.Errors;
+
+public sealed class NotFoundError(string message) : BaseError(message), IHttpError
+{
+    public int StatusCode => StatusCodes.Status404NotFound;
+}
+
+public sealed class ConflictError(string message) : BaseError(message), IHttpError
+{
+    public int StatusCode => StatusCodes.Status409Conflict;
+}
+```
+
+When a method can fail in more than one way, declare `IError` as its error type, so it can return any of these classes:
+
+```csharp
+public Result<User, IError> Create(CreateUser cmd)
+{
+    if (_users.ContainsEmail(cmd.Email))
+        return new Err<IError>(new ConflictError($"{cmd.Email} is already registered"));
+
+    var user = _users.Add(cmd);
+    return new Ok<User>(user);
+}
+```
+
+The endpoint doesn't mention status codes at all:
+
+```csharp
+app.MapPost("/users", (CreateUser cmd, UserService users) =>
+    users.Create(cmd).ToCreatedHttpResult(u => $"/users/{u.Id}"));
+```
+
+On success the client gets `201 Created`. When the email is taken, it gets the status code of `ConflictError`:
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "ada@example.com is already registered"
+}
+```
+
+`StatusCode` is an ordinary property, so you can also set it in the constructor. Do that when you want one general error class instead of one class per status:
+
+```csharp
+public sealed class HttpError(int statusCode, string message) : BaseError(message), IHttpError
+{
+    public int StatusCode { get; } = statusCode;
+}
+
+return new Err<IError>(new HttpError(StatusCodes.Status403Forbidden, "not your account"));
+```
+
+### Override the status code for one call
+
+`ToHttpResult`, `ToCreatedHttpResult`, `ToNoContentHttpResult` and their `Async` versions take an optional `errorStatusCode` argument. When you pass it, every error of that call gets this status code, whatever `IHttpError` says.
+
+Use it when an error means something different on one endpoint. Here the delete endpoint reports a missing user as `410 Gone` instead of `404`, so a second delete tells the client the user is already gone:
+
+```csharp
+app.MapDelete("/users/{id}", async (int id, UserService users) =>
+    await users.DeleteAsync(id)
+        .ToNoContentHttpResultAsync(errorStatusCode: StatusCodes.Status410Gone));
+```
+
+### Errors without a status code
+
+If the error doesn't implement `IHttpError` and you don't pass `errorStatusCode`, the response is `400 Bad Request`. The constant `ProblemDetailsExtensions.DefaultErrorStatusCode` holds this value.
+
+```csharp
+public sealed class ValidationError(string message, IEnumerable<IError>? nested = null)
+    : BaseError(message, null, nested);
+
+result.ToHttpResult(); // 400 for ValidationError
+```
+
+### Options: `None` is always 404
+
+`Option<T>.ToHttpResult()` has no error to read a status code from, so `None` is always `404 Not Found` with an empty body. To send a different status code, or a problem-details body that says what was not found, turn the option into a result first with `OkOr` from [`RResults.Extensions.Functional`](./functional/option.mdx):
+
+```csharp
+using RResults.Extensions.Functional.Options;
+
+app.MapGet("/users/{id}", (int id, UserService users) =>
+    users.TryFind(id)
+        .OkOr(new NotFoundError($"user {id} not found"))
+        .ToHttpResult());
+```
+
+### Any error type: map it yourself
+
+When the error type isn't an `IError`, such as a `string` or an enum, the package has nothing to read a status code from. With `ToHttpResult(ok, error)` you build both responses yourself and pick the status code in the `error` callback:
+
+```csharp
+enum UserError { NotFound, EmailTaken }
+
+Result<User, UserError> result = users.Create(cmd);
+
+return result.ToHttpResult(
+    ok: user => TypedResults.Ok(user),
+    error: e => TypedResults.Problem(statusCode: e switch
+    {
+        UserError.NotFound => StatusCodes.Status404NotFound,
+        UserError.EmailTaken => StatusCodes.Status409Conflict,
+        _ => StatusCodes.Status400BadRequest,
+    }));
+```
+
+## Problem details
+
+`IError.ToProblemDetails()` builds the `ProblemDetails` object that the HTTP results send. You can call it on its own, for example in a controller or an exception handler. It takes an optional `statusCode` argument and picks the status code the same way as the HTTP results.
+
+| Member | Value |
+|---|---|
+| `status` | the status code picked as described in [Status codes](#status-codes) |
+| `type`, `title` | ASP.NET Core's defaults for that status code |
+| `detail` | `IError.Message`, left out when the message is empty |
+| `arguments` | the error's arguments, when it has any |
+| `errors` | nested errors, as in RFC 9457 section 3 |
+
+Members that depend on the request, such as `traceId` from `AddProblemDetails()`, are added when the response is written.
+
+### Nested errors and pointers
+
+Nested errors become a flat `errors` array, depth first, each parent before its children. An error that implements `IPointerError` adds a JSON Pointer to its own entry and to the entries of its children, so the client knows which field failed:
+
+```csharp
+public sealed class FieldError(string message, string pointer, IEnumerable<IError>? nested = null)
+    : BaseError(message, null, nested), IPointerError
+{
+    public string Pointer { get; } = pointer;
+}
+
+var error = new ValidationError("Validation failed", nested:
+[
+    new FieldError("must be a positive integer", "#/age"),
+    new FieldError("", "#/profile", [new ValidationError("color is required")]),
+]);
+```
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "Validation failed",
+  "errors": [
+    { "detail": "must be a positive integer", "pointer": "#/age" },
+    { "pointer": "#/profile" },
+    { "detail": "color is required", "pointer": "#/profile" }
+  ]
+}
+```
+
+An entry whose error has arguments carries them in its own `arguments` member. An error with neither a message nor a pointer gets no entry, but its children still do.

@@ -8,7 +8,9 @@ on:
     branches: [master]
     paths:
       - docs/**
-      - src/**/*.csproj # the docs list the packages read from the projects
+      - src/** # the API reference is generated from the code; the docs list its packages
+      - dotnet-tools.json
+      - global.json
       - .github/workflows/docs.yml
   workflow_dispatch:
   workflow_call:
@@ -38,6 +40,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.version }}
+
+      # The build generates the API reference: it builds the packages and runs xmldocmd.
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
 
       - uses: actions/setup-node@v4
         with:
