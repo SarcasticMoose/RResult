@@ -153,7 +153,22 @@ Console.WriteLine(result switch
 {
     Ok<int>(var left) => $"{left} left",
     Err<WithdrawError>(var error) => $"denied: {error}",
-});`;
+});
+
+Result<int, WithdrawError> Parse(string? text) =>
+    int.TryParse(text, out var amount)
+        ? new Ok<int>(amount)
+        : new Err<WithdrawError>(WithdrawError.NotANumber);
+
+Result<int, WithdrawError> EnsurePositive(int amount) =>
+    amount > 0
+        ? new Ok<int>(amount)
+        : new Err<WithdrawError>(WithdrawError.NotPositive);
+
+Result<int, WithdrawError> Withdraw(int balance, int amount) =>
+    amount <= balance
+        ? new Ok<int>(balance - amount)
+        : new Err<WithdrawError>(WithdrawError.InsufficientFunds);`;
 
 // Line numbers of the two switch arms in PROGRAM, to highlight the one that runs.
 const OK_LINE = 7;
