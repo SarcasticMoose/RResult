@@ -11,3 +11,6 @@ RR0003 | Usage | Warning | OptionHasValueAnalyzer
 RR0004 | Usage | Warning | DefaultResultAnalyzer
 RR0005 | Usage | Warning | NullSomeAnalyzer
 RR0006 | Design | Warning | NullableOptionTypeAnalyzer
+RR0007 | Style | Info | MapReturningResultAnalyzer
+RR0008 | Performance | Info | EagerArgumentAnalyzer
+RR0009 | Style | Info | CheckThenUnwrapAnalyzer
