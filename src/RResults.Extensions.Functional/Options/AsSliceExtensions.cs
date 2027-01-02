@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using RResults.Options;
 
-namespace RResults.Extensions.Functional.Option;
+namespace RResults.Extensions.Functional.Options;
 
 public static class AsSliceExtensions
 {

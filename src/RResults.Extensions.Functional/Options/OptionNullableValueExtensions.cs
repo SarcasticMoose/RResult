@@ -1,6 +1,6 @@
 using RResults.Options;
 
-namespace RResults.Extensions.Functional.Option;
+namespace RResults.Extensions.Functional.Options;
 
 /// <summary>C# <c>Nullable&lt;T&gt;</c> conversions for value types. Not in Rust.</summary>
 public static class OptionNullableValueExtensions

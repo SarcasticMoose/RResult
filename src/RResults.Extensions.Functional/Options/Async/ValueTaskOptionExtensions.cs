@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using RResults.Options;
 
-namespace RResults.Extensions.Functional.Option.Async;
+namespace RResults.Extensions.Functional.Options.Async;
 
 /// <summary>Option operations on <c>ValueTask&lt;Option&lt;T&gt;&gt;</c>, chainable without awaiting each step.</summary>
 /// <remarks>The <c>ValueTask</c> callback overloads have priority over the sync ones, so <c>async</c> lambdas bind to them.</remarks>

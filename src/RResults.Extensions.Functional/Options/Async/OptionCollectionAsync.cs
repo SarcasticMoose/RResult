@@ -1,6 +1,6 @@
 using RResults.Options;
 
-namespace RResults.Extensions.Functional.Option.Async;
+namespace RResults.Extensions.Functional.Options.Async;
 
 /// <summary>Async collection helpers for options.</summary>
 public static class OptionCollectionAsync

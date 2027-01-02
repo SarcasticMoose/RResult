@@ -1,6 +1,6 @@
 using RResults.Options;
 
-namespace RResults.Extensions.Functional.Option;
+namespace RResults.Extensions.Functional.Options;
 
 /// <summary>LINQ query syntax for <see cref="Option{T}"/>; <c>None</c> short-circuits every step.</summary>
 public static class OptionLinqExtensions

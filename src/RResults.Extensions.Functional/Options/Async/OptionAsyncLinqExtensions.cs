@@ -1,6 +1,6 @@
 using RResults.Options;
 
-namespace RResults.Extensions.Functional.Option.Async;
+namespace RResults.Extensions.Functional.Options.Async;
 
 /// <summary>LINQ query syntax for async options; sources and steps may be <c>ValueTask</c> or sync.</summary>
 public static class OptionAsyncLinqExtensions

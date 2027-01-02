@@ -35,7 +35,7 @@ internal static class AnalyzerRunner
             using System.Threading.Tasks;
             using RResults.Options;
             using RResults.Results;
-            using RResults.Extensions.Functional.Option;
+            using RResults.Extensions.Functional.Options;
             using RResults.Extensions.Functional.Results;
             using RResults.Extensions.Functional.Results.Async;
 

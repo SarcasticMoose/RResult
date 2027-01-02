@@ -1,6 +1,6 @@
 using RResults.Options;
 
-namespace RResults.Extensions.Functional.Option;
+namespace RResults.Extensions.Functional.Options;
 
 /// <summary>C# nullable reference conversions. Not in Rust.</summary>
 public static class OptionNullableReferenceExtensions

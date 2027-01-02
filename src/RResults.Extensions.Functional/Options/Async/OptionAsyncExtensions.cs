@@ -1,6 +1,6 @@
 using RResults.Options;
 
-namespace RResults.Extensions.Functional.Option.Async;
+namespace RResults.Extensions.Functional.Options.Async;
 
 /// <summary>Option operations with async callbacks.</summary>
 public static class OptionAsyncExtensions

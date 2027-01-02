@@ -1,4 +1,4 @@
-using RResults.Extensions.Functional.Option;
+using RResults.Extensions.Functional.Options;
 using RResults.Extensions.Functional.Results;
 using RResults.Options;
 using RResults.Results;

@@ -1,5 +1,5 @@
-using RResults.Extensions.Functional.Option;
-using RResults.Extensions.Functional.Option.Async;
+using RResults.Extensions.Functional.Options;
+using RResults.Extensions.Functional.Options.Async;
 using RResults.Extensions.Functional.Results;
 using RResults.Extensions.Functional.Results.Async;
 using RResults.Options;
