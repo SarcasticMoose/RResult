@@ -19,6 +19,10 @@
         <ProjectReference Include="..\RResults.Analyzers\RResults.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
     </ItemGroup>
 
+    <ItemGroup>
+        <None Include="buildTransitive/**" Pack="true" PackagePath="buildTransitive/" />
+    </ItemGroup>
+
     <PropertyGroup>
         <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeAnalyzerInPackage</TargetsForTfmSpecificContentInPackage>
     </PropertyGroup>

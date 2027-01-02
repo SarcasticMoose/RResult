@@ -1,0 +1,8 @@
+{
+  "label": "Analyzers",
+  "position": 5,
+  "link": {
+    "type": "doc",
+    "id": "analyzers/index"
+  }
+}

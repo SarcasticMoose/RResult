@@ -1,0 +1,8 @@
+<Project>
+    <!-- RR0010 (throwing unwrap) is off by default; Release builds turn it on as an error.
+         An .editorconfig or .globalconfig entry for RR0010 in the consuming project wins over this file.
+         EditorConfigFiles, not GlobalAnalyzerConfigFiles: the SDK turns the latter into the former before package targets load. -->
+    <ItemGroup Condition="'$(Configuration)' == 'Release'">
+        <EditorConfigFiles Include="$(MSBuildThisFileDirectory)RResults.Release.globalconfig" />
+    </ItemGroup>
+</Project>

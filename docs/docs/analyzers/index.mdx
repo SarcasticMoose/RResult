@@ -1,0 +1,62 @@
+---
+sidebar_position: 0
+title: Analyzers
+sidebar_label: Overview
+description: Roslyn analyzers that ship with RResults and catch costly or unsafe use of Option and Result.
+---
+
+# Analyzers
+
+The `RResults` package ships Roslyn analyzers next to the library. They run in the IDE and during `dotnet build` as soon as you reference `RResults`, with nothing else to install.
+
+## Rules
+
+| Rule | Category | Default | What it reports |
+|---|---|---|---|
+| [RR0001](./rr0001.mdx) | Performance | Warning | Reading `Value` on `Option<T>` or `Result<T, TError>`, which boxes |
+| [RR0002](./rr0002.mdx) | Usage | Warning | A `Result` returned by a call and then ignored |
+| [RR0003](./rr0003.mdx) | Usage | Warning | `Option<T>.HasValue`, which is always `true` |
+| [RR0004](./rr0004.mdx) | Usage | Warning | `default(Result<T, TError>)`, a result that is neither Ok nor Err |
+| [RR0005](./rr0005.mdx) | Usage | Warning | `Some(null)`, which creates `None` |
+| [RR0006](./rr0006.mdx) | Design | Warning | `Option<T>` with a nullable type argument, such as `Option<string?>` |
+| [RR0007](./rr0007.mdx) | Style | Suggestion | `Map` whose mapping returns a `Result`; use `AndThen` |
+| [RR0008](./rr0008.mdx) | Performance | Suggestion | A call or allocation passed to `UnwrapOr`, `OkOr`, `MapOr`, `Or` or `And` |
+| [RR0009](./rr0009.mdx) | Style | Suggestion | `UnwrapOrThrow` or `Expect` right after checking `IsSome` or `IsOk` |
+| [RR0010](./rr0010.mdx) | Reliability | Off, error in Release | `UnwrapOrThrow`, `Expect`, `UnwrapErrorOrThrow` and `ExpectError` |
+
+Warnings point at code that is wrong or slow. Suggestions appear in the IDE as hints and point to a simpler way to write the same code.
+
+## Changing the severity
+
+Set the severity of any rule in `.editorconfig`:
+
+```ini
+[*.cs]
+# Fail the build when a Result is ignored
+dotnet_diagnostic.RR0002.severity = error
+
+# Turn off the AndThen hint
+dotnet_diagnostic.RR0007.severity = none
+```
+
+The values are `error`, `warning`, `suggestion`, `silent` and `none`. To allow a single case, suppress the rule where it happens:
+
+```csharp
+#pragma warning disable RR0004
+var uninitialized = default(Result<int, string>);
+#pragma warning restore RR0004
+```
+
+## RR0010 in Release builds
+
+RR0010 is off by default, so `UnwrapOrThrow` and `Expect` stay available while you prototype and in tests. When you build with `-c Release`, the package turns RR0010 on as an error, and a throwing unwrap left in production code fails the build.
+
+The package does this with a global analyzer config at the lowest priority. An entry for RR0010 in your own `.editorconfig` or `.globalconfig` wins, in every configuration:
+
+```ini
+[*.cs]
+# Keep RR0010 off in Release too
+dotnet_diagnostic.RR0010.severity = none
+```
+
+Setting it to `error` without a condition enables it in Debug builds as well.

@@ -1,0 +1,6 @@
+is_global = true
+# Lowest level, so the consuming project's own .globalconfig wins.
+global_level = -1
+
+# RR0010: UnwrapOrThrow, Expect, UnwrapErrorOrThrow and ExpectError
+dotnet_diagnostic.RR0010.severity = error

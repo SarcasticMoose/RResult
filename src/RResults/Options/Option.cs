@@ -51,6 +51,7 @@ public readonly struct Option<T> : IUnion
     public bool IsNone => !IsSome;
 
     /// <summary>Always <c>true</c>: <c>default</c> is a valid <c>None</c>.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public bool HasValue => true;
 
     /// <summary>The current case, boxed.</summary>

@@ -26,6 +26,7 @@ public sealed class UnionValueAccessAnalyzer : DiagnosticAnalyzer
         category: "Performance",
         defaultSeverity: DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
+        helpLinkUri: KnownTypes.HelpLink(DiagnosticId),
         description: "The 'Value' property is required by the union contract and returns the current case as a new boxed object. Prefer the non-allocating APIs.");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Rule);
