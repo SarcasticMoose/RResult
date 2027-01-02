@@ -128,12 +128,12 @@ export default async function createConfig(): Promise<Config> {
           docs: {
             sidebarPath: './sidebars.ts',
             // Versioning: https://docusaurus.io/docs/versioning
-            // The newest release in versions.json is served at /docs; `docs/` is the unreleased "Next".
+            // The newest release in versions.json is served at /docs; `docs/` is the unreleased "Pre-release".
             // Before releasing, snapshot the docs and the API reference:
             // `bun run api && bun run docusaurus docs:version X.Y.Z && bun run docusaurus docs:version:api X.Y.Z`.
             includeCurrentVersion: true,
             versions: {
-              current: { label: 'Next', path: 'next' },
+              current: { label: 'Pre-release', path: 'next' },
             },
           },
           blog: false,
@@ -157,7 +157,7 @@ export default async function createConfig(): Promise<Config> {
           sidebarPath: './sidebars-api.ts',
           includeCurrentVersion: true,
           versions: {
-            current: { label: 'Next', path: 'next' },
+            current: { label: 'Pre-release', path: 'next' },
           },
         },
       ],

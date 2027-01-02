@@ -61,7 +61,7 @@ export function ExtensionInstallCommands(): ReactNode {
 }
 
 // A code block whose `{version}` placeholders show an RResults version. Docs of an older release
-// show that release; the newest release and Next show the latest stable version: the one fetched
+// show that release; the newest release and Pre-release show the latest stable version: the one fetched
 // at build time (customFields.packageVersion), refreshed from NuGet in the browser.
 export function VersionedCodeBlock({ language, children }: { language: string; children: string }): ReactNode {
   const latest = useNugetVersion('RResults');
