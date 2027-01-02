@@ -155,10 +155,12 @@ export default async function createConfig(): Promise<Config> {
           docs: {
             sidebarPath: './sidebars.ts',
             // Versioning: https://docusaurus.io/docs/versioning
-            // Not versioned yet: versions.json is empty, so `docs/` is the only version and is served at /docs.
-            // Once the docs are written, snapshot them with `bun run docusaurus docs:version 2.0.0`,
-            // give the current version a "Next" label at /docs/next and add a docsVersionDropdown to the navbar.
+            // The newest release in versions.json is served at /docs; `docs/` is the unreleased "Next".
+            // Before releasing, snapshot the docs with `bun run docusaurus docs:version X.Y.Z`.
             includeCurrentVersion: true,
+            versions: {
+              current: { label: 'Next', path: 'next' },
+            },
           },
           blog: false,
           theme: {
@@ -194,6 +196,10 @@ export default async function createConfig(): Promise<Config> {
             sidebarId: 'docsSidebar',
             position: 'left',
             label: 'Docs',
+          },
+          {
+            type: 'docsVersionDropdown',
+            position: 'right',
           },
         ],
       },

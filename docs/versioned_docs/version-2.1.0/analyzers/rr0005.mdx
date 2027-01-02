@@ -1,0 +1,41 @@
+---
+title: "RR0005: Some(null) creates None"
+sidebar_label: RR0005
+description: Option<T> turns a null value into None, so Some(null) never produces Some.
+---
+
+# RR0005: `Some(null)` creates `None`
+
+| Category | Severity |
+|---|---|
+| Usage | Warning |
+
+`Option<T>` has no `Some` that holds `null`. When you pass `null` to `Some`, the option checks the value and becomes `None`. Code that writes `Some(null)` reads as if it creates a present value, but it creates an empty one:
+
+```csharp
+var a = Option<string>.Some(null!);   // RR0005: None, not Some
+var b = new Some<string>(null!);      // RR0005
+var c = Option<int?>.Some(default);   // RR0005
+```
+
+## How to fix it
+
+Write `None` when you mean it:
+
+```csharp
+var a = Option<string>.None;
+```
+
+When the value comes from a variable that may be `null`, pass the variable. The conversion to `None` is then what you want, and the analyzer doesn't report it:
+
+```csharp
+string? name = request.Name;
+var option = Option<string>.Some(name!); // None when name is null
+```
+
+## What is not reported
+
+- Variables, parameters and other expressions that may be `null` at run time. Only a literal `null` or `default` of a nullable type is reported.
+- `Option<int>.Some(default)`, which is `Some(0)`.
+
+[RR0006](./rr0006.mdx) covers `Option<T>` declared with a nullable type argument.

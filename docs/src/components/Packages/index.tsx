@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import CodeBlock from '@theme/CodeBlock';
+import { useActiveVersion } from '@docusaurus/plugin-content-docs/client';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import type { NugetPackage } from '@site/docusaurus.config';
 import { useNugetVersion } from '@site/src/hooks/useNugetVersion';
@@ -59,9 +60,12 @@ export function ExtensionInstallCommands(): ReactNode {
   );
 }
 
-// A code block whose `{version}` placeholders show the latest stable RResults version:
-// the one fetched at build time (customFields.packageVersion), refreshed from NuGet in the browser.
+// A code block whose `{version}` placeholders show an RResults version. Docs of an older release
+// show that release; the newest release and Next show the latest stable version: the one fetched
+// at build time (customFields.packageVersion), refreshed from NuGet in the browser.
 export function VersionedCodeBlock({ language, children }: { language: string; children: string }): ReactNode {
-  const version = useNugetVersion('RResults');
+  const latest = useNugetVersion('RResults');
+  const docsVersion = useActiveVersion(undefined);
+  const version = docsVersion && docsVersion.name !== 'current' && !docsVersion.isLast ? docsVersion.name : latest;
   return <CodeBlock language={language}>{children.trim().replaceAll('{version}', version)}</CodeBlock>;
 }

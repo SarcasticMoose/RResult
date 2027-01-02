@@ -1,0 +1,58 @@
+---
+title: "RR0010: Throwing unwrap"
+sidebar_label: RR0010
+description: UnwrapOrThrow, Expect, UnwrapErrorOrThrow and ExpectError turn an expected failure into an exception.
+---
+
+# RR0010: Throwing unwrap
+
+| Category | Severity |
+|---|---|
+| Reliability | Off; error in Release builds |
+
+`UnwrapOrThrow`, `Expect`, `UnwrapErrorOrThrow` and `ExpectError` throw `InvalidOperationException` when the option or result holds the other case. They are handy in tests and prototypes. In production code they turn a failure that `Option` and `Result` exist to make explicit back into an exception:
+
+```csharp
+var user = FindUser(id).UnwrapOrThrow();         // RR0010: throws when 'Option<User>' is None
+var order = Save(order).Expect("save failed");   // RR0010: throws when 'Result<Order, OrderError>' is Err
+```
+
+## When it is on
+
+RR0010 is off by default. When you build with `-c Release`, the `RResults` package turns it on as an error, so a throwing unwrap left in the code fails the release build. Debug builds and the IDE stay quiet unless you enable it yourself.
+
+Your own configuration always wins:
+
+```ini
+[*.cs]
+# On everywhere, Debug included
+dotnet_diagnostic.RR0010.severity = error
+
+# Off everywhere, Release included
+dotnet_diagnostic.RR0010.severity = none
+```
+
+To allow throwing unwraps in a test project but keep the rule for the application, add the `none` entry to an `.editorconfig` in the test project folder.
+
+## How to fix it
+
+Handle both cases:
+
+```csharp
+var user = FindUser(id) switch
+{
+    Some<User>(var found) => found,
+    None => User.Guest,
+};
+
+var name = FindUser(id).Match(some: u => u.Name, none: () => "guest");
+var total = ParseTotal(text).UnwrapOr(0);
+```
+
+If an empty option really is a bug at that point, suppress the rule there and say why:
+
+```csharp
+#pragma warning disable RR0010 // the config loader validated this key at startup
+var port = config.Get("port").UnwrapOrThrow();
+#pragma warning restore RR0010
+```
