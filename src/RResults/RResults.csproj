@@ -6,6 +6,7 @@
         <Nullable>enable</Nullable>
         <IsAotCompatible>true</IsAotCompatible>
         <PackageId>RResults</PackageId>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <IncludeBuildOutput>true</IncludeBuildOutput>
         <Description>Rust's Option&lt;T&gt; and Result&lt;T, TError&gt; for C#, built on C# unions. Pattern matching doesn't allocate, and the library works with Native AOT.</Description>
     </PropertyGroup>
