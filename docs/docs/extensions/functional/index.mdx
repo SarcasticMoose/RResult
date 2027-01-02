@@ -21,6 +21,6 @@ The methods for each type live in their own namespace, so you import only the on
 | Type | Namespace | What you get |
 |---|---|---|
 | [`Result<T, TError>`](./result.mdx) | `RResults.Extensions.Functional.Results` | Combinators, query syntax, `Result.Try` for code that throws, collections, async |
-| [`Option<T>`](./option.mdx) | `RResults.Extensions.Functional.Option` | Combinators, conversions to and from `null`, query syntax, collections, async |
+| [`Option<T>`](./option.mdx) | `RResults.Extensions.Functional.Options` | Combinators, conversions to and from `null`, query syntax, collections, async |
 
-Both types share most method names, such as `Map`, `AndThen`, `OrElse`, `UnwrapOr`, `Sequence` and `Traverse`, and they work the same way on both. Every async method returns a `ValueTask`, which doesn't allocate when the work finishes synchronously.
+Both types share most method names, such as `Map`, `AndThen`, `OrElse`, `UnwrapOr`, `Sequence` and `Traverse`, and they work the same way on both. Every async method returns a `ValueTask`, which doesn't allocate when the work finishes synchronously. The async methods are in a nested `Async` namespace for each type, such as `RResults.Extensions.Functional.Results.Async`.

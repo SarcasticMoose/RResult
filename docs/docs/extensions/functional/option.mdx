@@ -7,14 +7,14 @@ description: Rust-style combinators, query syntax and async chaining for Option<
 
 # Option extensions
 
-These methods work on [`Option<T>`](../../core-types/option.mdx) and are in `RResults.Extensions.Functional.Option`. They follow Rust's `Option` API. For how to install the package, see the [overview](./index.mdx). The `Result<T, TError>` versions are on the [Result page](./result.mdx).
+These methods work on [`Option<T>`](../../core-types/option.mdx) and are in `RResults.Extensions.Functional.Options`. They follow Rust's `Option` API. For how to install the package, see the [overview](./index.mdx). The `Result<T, TError>` versions are on the [Result page](./result.mdx).
 
 ## Combinators
 
 A method that works on the value skips `None`, the same way the `Result` methods skip an error:
 
 ```csharp
-using RResults.Extensions.Functional.Option;
+using RResults.Extensions.Functional.Options;
 
 var some = Option<int>.Some(21);
 var none = Option<int>.None;
@@ -81,10 +81,12 @@ inputs.FilterMap(TryParse); // 1, 2
 
 ## Async
 
-The async versions are in `RResults.Extensions.Functional.Option.Async` and use `ValueTask` rather than `Task`. `MapAsync`, `AndThenAsync`, `OrElseAsync`, `FilterAsync`, `InspectAsync`, `UnwrapOrElseAsync` and `MatchAsync` take async callbacks on an `Option`. The same methods except `FilterAsync`, plus `UnwrapOrAsync`, also extend `ValueTask<Option<T>>` and take sync or async callbacks there. That lets you chain them and `await` once at the end:
+The async versions are in `RResults.Extensions.Functional.Options.Async`, and every one returns a `ValueTask`. Callbacks and sources can be `Task` or `ValueTask`, so code that already returns `Task<Option<T>>`, such as an EF Core query, plugs in directly.
+
+`MapAsync`, `AndThenAsync`, `OrElseAsync`, `FilterAsync`, `InspectAsync`, `UnwrapOrElseAsync` and `MatchAsync` take async callbacks on an `Option`. The same methods, plus `UnwrapOrAsync`, also extend `Task<Option<T>>` and `ValueTask<Option<T>>` and take sync or async callbacks there. That lets you chain them and `await` once at the end:
 
 ```csharp
-using RResults.Extensions.Functional.Option.Async;
+using RResults.Extensions.Functional.Options.Async;
 
 var name = await FindUserAsync(id)
     .AndThenAsync(user => FindProfileAsync(user.Id))
@@ -92,4 +94,4 @@ var name = await FindUserAsync(id)
     .UnwrapOrAsync("stranger");
 ```
 
-Query syntax works on `ValueTask<Option<T>>` too, with sync and async steps mixed. `TraverseAsync` runs an async selector over a sequence one element at a time and stops at the first `None`.
+Query syntax works on `Task<Option<T>>` and `ValueTask<Option<T>>` too, with sync and async steps mixed. `TraverseAsync` runs an async selector over a sequence one element at a time and stops at the first `None`.

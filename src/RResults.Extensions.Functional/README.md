@@ -25,9 +25,9 @@ int value = result.UnwrapOr(0);
 | Transform | `Map`, `MapError`, `MapOr`, `MapOrElse` |
 | Chain | `AndThen`, `And`, `OrElse`, `Or`, `Flatten` |
 | Inspect | `IsOkAnd`, `IsErrorAnd`, `Inspect`, `InspectError` |
-| Unwrap | `UnwrapOrThrow`, `Expect` (the exception message uses `IError.Message`, or `ToString()` for other error types), `UnwrapErrorOrThrow`, `ExpectError`, `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault` |
+| Unwrap | `Expect` (the exception message uses `IError.Message`, or `ToString()` for other error types), `UnwrapErrorOrThrow`, `ExpectError`, `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault`; `UnwrapOrThrow` is on `Result<T, TError>` itself |
 | Convert | `Transpose` (between `Result<Option<T>, E>` and `Option<Result<T, E>>`), `AsEnumerable` |
-| Collections | `Sequence`, `Traverse` (both stop at the first error) |
+| Collections | `Sequence`, `Traverse` (both stop at the first error), `Values`, `Errors`, `Partition` (keep going past errors) |
 
 Methods that need an `Ok` or `Err` throw `InvalidOperationException` when called on `default(Result<T, TError>)`.
 
@@ -53,10 +53,10 @@ var result = Result.Try(
 
 ### Async
 
-`MapAsync`, `MapErrorAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `InspectErrorAsync`, `UnwrapOrElseAsync` and `MatchAsync` take async callbacks on a `Result`, and sync or async callbacks on a `Task<Result>` or `ValueTask<Result>`. `UnwrapOrAsync` also works on the task. Every async method returns a `ValueTask`. The methods on the task are in `RResults.Extensions.Functional.Results`. Async callbacks on a plain `Result` and async query syntax also need `RResults.Extensions.Functional.Results.Async`. You can chain these calls without awaiting each step:
+`MapAsync`, `MapErrorAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `InspectErrorAsync`, `UnwrapOrElseAsync` and `MatchAsync` take async callbacks on a `Result`, and sync or async callbacks on a `Task<Result>` or `ValueTask<Result>`. `UnwrapOrAsync` also works on the task. Every async method returns a `ValueTask` and is in `RResults.Extensions.Functional.Results.Async`, except `Result.TryAsync`, which sits next to `Result.Try` in `RResults.Extensions.Functional.Results`. You can chain these calls without awaiting each step:
 
 ```csharp
-var name = await AsyncResult.TryAsync(
+var name = await Result.TryAsync(
         () => httpClient.GetStringAsync(url),
         ex => new HttpError(ex.Message))
     .MapAsync(json => ParseUser(json))
@@ -75,14 +75,14 @@ var profile = await (from json in FetchAsync(url)
                      select p);
 ```
 
-`AsyncResult.TryAsync` awaits a function and turns an exception into an error. `OperationCanceledException` is rethrown. `TraverseAsync` runs an async selector over a sequence one element at a time and stops at the first error.
+`Result.TryAsync` awaits a function and turns an exception into an error. `OperationCanceledException` is rethrown. `TraverseAsync` runs an async selector over a sequence one element at a time and stops at the first error.
 
 ## Option
 
 The `Option<T>` methods follow Rust's `Option` API. A method that works on the value skips `None`:
 
 ```csharp
-using RResults.Extensions.Functional.Option;
+using RResults.Extensions.Functional.Options;
 
 var name = FindUser(id)
     .Filter(user => user.IsActive)
@@ -106,10 +106,10 @@ LINQ query syntax works on options too, and the first `None` ends the query. A `
 
 `AsSlice` returns a span with one element on `Some` and an empty span on `None`. It has overloads for `Option<T[]>` and `Option<string>` that return a span over the whole array or string. It takes the option by `ref`, so call it on a variable.
 
-The async versions are in `RResults.Extensions.Functional.Option.Async` and use `ValueTask`. `MapAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `UnwrapOrAsync`, `UnwrapOrElseAsync`, `MatchAsync` and query syntax work on a `ValueTask<Option<T>>`, so you can chain them and await once:
+The async versions are in `RResults.Extensions.Functional.Options.Async` and return `ValueTask`. Callbacks and sources can be `Task` or `ValueTask`. `MapAsync`, `AndThenAsync`, `OrElseAsync`, `FilterAsync`, `InspectAsync`, `UnwrapOrAsync`, `UnwrapOrElseAsync`, `MatchAsync` and query syntax work on a `Task<Option<T>>` or `ValueTask<Option<T>>`, so you can chain them and await once:
 
 ```csharp
-using RResults.Extensions.Functional.Option.Async;
+using RResults.Extensions.Functional.Options.Async;
 
 var name = await FindUserAsync(id)
     .AndThenAsync(user => FindProfileAsync(user.Id))

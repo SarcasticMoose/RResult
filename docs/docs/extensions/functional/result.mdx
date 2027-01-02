@@ -34,7 +34,7 @@ err.UnwrapOr(0);                // 0
 | Transform | `Map`, `MapError`, `MapOr`, `MapOrElse` | change the value or the error without leaving `Result` |
 | Chain | `AndThen`, `And`, `OrElse`, `Or`, `Flatten` | run the next step that can itself fail, or recover from an error |
 | Inspect | `Inspect`, `InspectError`, `IsOkAnd`, `IsErrorAnd` | check or log the value or error without changing it |
-| Unwrap | `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault`, `UnwrapOrThrow`, `Expect`, `UnwrapErrorOrThrow`, `ExpectError` | leave `Result` and get a plain value |
+| Unwrap | `UnwrapOr`, `UnwrapOrElse`, `UnwrapOrDefault`, `Expect`, `UnwrapErrorOrThrow`, `ExpectError` | leave `Result` and get a plain value (`UnwrapOrThrow` is on the [core type](../../core-types/result.mdx)) |
 | Convert | `Transpose`, `AsEnumerable` | swap `Result<Option<T>, E>` and `Option<Result<T, E>>`, or enumerate the value |
 
 You can chain them into a pipeline. The [Result page](../../core-types/result.mdx#chaining-steps) walks through one step by step.
@@ -67,6 +67,8 @@ var text = Result.Try(
     ex => new IoError(ex.Message));
 ```
 
+`Result.TryAsync` does the same for a function that returns a `Task` or a `ValueTask`, and it rethrows cancellation too. The [Async](#async) section uses it to start a chain.
+
 ## Collections
 
 `Sequence` turns a list of results into one result holding an array. `Traverse` does the same while mapping each element. Both stop at the first error and return it.
@@ -77,16 +79,22 @@ List<string> inputs = ["1", "2", "x"];
 Result<int[], string> numbers = inputs.Traverse(Parse); // Err("not a number")
 ```
 
+To keep going past errors, use `Values`, which lazily yields the Ok values, or `Errors`, which lazily yields the errors. `Partition` goes through the list once and returns an array of values and an array of errors:
+
+```csharp
+var (values, errors) = inputs.Select(Parse).Partition(); // [1, 2], ["not a number"]
+```
+
 ## Async
 
-The methods on `Task<Result>` and `ValueTask<Result>`, and `AsyncResult`, are in `RResults.Extensions.Functional.Results`. Async callbacks on a plain `Result` and query syntax with async steps also need `RResults.Extensions.Functional.Results.Async`.
+The async methods are in `RResults.Extensions.Functional.Results.Async`. The exception is `Result.TryAsync`, which sits next to `Result.Try` in `RResults.Extensions.Functional.Results`.
 
 Every method returns a `ValueTask`. Callbacks and sources can be `Task` or `ValueTask`, so code that already returns `Task<Result>`, such as an `HttpClient` call, plugs in directly.
 
 `MapAsync`, `MapErrorAsync`, `AndThenAsync`, `OrElseAsync`, `InspectAsync`, `InspectErrorAsync`, `UnwrapOrElseAsync` and `MatchAsync` accept async callbacks when called on a `Result`, and sync or async callbacks when called on a `Task<Result>` or `ValueTask<Result>`. Because they extend the task, you can chain them and `await` once at the end:
 
 ```csharp
-var name = await AsyncResult.TryAsync(
+var name = await Result.TryAsync(
         () => httpClient.GetStringAsync(url),
         ex => new HttpError(ex.Message))
     .MapAsync(json => ParseUser(json))
