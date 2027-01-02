@@ -49,6 +49,7 @@ public readonly struct Result<T, TError> : IResult<Result<T, TError>, T, TError>
     public bool IsError => _tag == ErrorTag;
 
     /// <summary><c>false</c> for <c>default</c>.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public bool HasValue => _tag != UninitializedTag;
 
     /// <summary>The current case, boxed; <c>null</c> for <c>default</c>.</summary>
