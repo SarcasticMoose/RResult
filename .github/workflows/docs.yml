@@ -1,0 +1,80 @@
+name: Docs
+
+# The site is deployed by the release pipeline (publish.yml calls this workflow after every push to
+# master): from the released tag when a release was made, otherwise from master. Pull requests only
+# build it; run it by hand to redeploy master.
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - docs/**
+      - src/**/*.csproj # the docs list the packages read from the projects
+      - .github/workflows/docs.yml
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: Released tag (e.g. v2.1.0) to build the docs from; empty builds the pushed commit
+        type: string
+        required: false
+        default: ''
+
+# One deployment at a time; a newer run waits instead of cancelling a running deploy.
+concurrency:
+  group: docs-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Build
+        env:
+          # NuGet can take a few minutes to list a new release; use the version we just published.
+          # Empty outside a release, where the config asks NuGet for the latest version.
+          VERSION: ${{ inputs.version }}
+        run: RRESULTS_VERSION="${VERSION#v}" bun run build
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/build
+
+  deploy:
+    name: Deploy
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write # OIDC token for the Pages deployment
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

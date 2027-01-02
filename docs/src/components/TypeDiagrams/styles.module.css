@@ -1,0 +1,440 @@
+/* Figures for the Option / Result pages. Same language as the rest of the theme
+   (src/css/custom.css): graphite surfaces, cream = success, orange = failure,
+   mono chrome, dotted rules, square corners. */
+
+/* ─── Figure frame ─────────────────────────── */
+
+.figure {
+  margin: 1.75rem 0 2.25rem;
+  border: 1px solid var(--rr-line-strong);
+  border-radius: var(--rr-radius);
+  background: var(--rr-bg-deep);
+  font-family: var(--rr-font-mono);
+  font-size: 0.82rem;
+}
+
+.figureHeader {
+  position: relative;
+  padding: 0.55rem 0.9rem 0.65rem;
+  color: var(--rr-text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.figureHeader::before {
+  content: '■ ';
+  color: var(--rr-orange);
+}
+
+.figureHeader::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--rr-dots) left center / 6px 4px repeat-x;
+}
+
+.figureBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem 0.9rem;
+}
+
+.caption {
+  padding: 0.6rem 0.9rem 0.75rem;
+  border-top: 1px dashed var(--rr-line-strong);
+  color: var(--rr-text-faint);
+  font-family: var(--ifm-font-family-base);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.caption code {
+  font-size: 0.82em;
+}
+
+/* ─── Chips: case values ───────────────────── */
+
+.chip {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid;
+  border-radius: var(--rr-radius-sm);
+  font-family: var(--rr-font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.ok {
+  border-color: rgba(245, 230, 216, 0.45);
+  background: rgba(245, 230, 216, 0.06);
+  color: var(--rr-cream);
+}
+
+.err {
+  border-color: rgba(224, 89, 42, 0.6);
+  background: var(--rr-orange-tint);
+  color: var(--rr-orange-light);
+}
+
+.none {
+  border-color: var(--rr-line-strong);
+  border-style: dashed;
+  color: var(--rr-text-muted);
+}
+
+/* ─── Controls ─────────────────────────────── */
+
+.button {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--rr-line-strong);
+  border-radius: var(--rr-radius-sm);
+  background: transparent;
+  color: var(--rr-text-muted);
+  font-family: var(--rr-font-mono);
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--rr-orange);
+  color: var(--rr-cream);
+}
+
+.button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--rr-orange);
+  outline-offset: 2px;
+}
+
+.buttonActive {
+  border-color: var(--rr-orange);
+  background: var(--rr-orange-tint);
+  color: var(--rr-cream);
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.choiceLabel {
+  margin-right: 0.3rem;
+  color: var(--rr-text-faint);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stepNav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.stepCount {
+  color: var(--rr-text-faint);
+  font-size: 0.72rem;
+}
+
+/* ─── Code panel ───────────────────────────── */
+
+.code {
+  padding: 0.5rem 0;
+  border: 1px solid var(--rr-line);
+  border-radius: var(--rr-radius-sm);
+  background: var(--rr-bg);
+  overflow-x: auto;
+  font-size: 0.8rem;
+  line-height: 1.75;
+}
+
+.codeLine {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0 0.9rem 0 0;
+  white-space: pre;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.codeLineClickable {
+  cursor: pointer;
+}
+
+.codeLineClickable:hover {
+  background: var(--rr-tint);
+}
+
+.codeLineActive {
+  background: var(--rr-orange-tint);
+  box-shadow: inset 3px 0 0 var(--rr-orange);
+}
+
+.codeLineActive.codeLineClickable:hover {
+  background: var(--rr-orange-tint);
+}
+
+.codeLineDim .codeText {
+  opacity: 0.4;
+}
+
+.marker {
+  flex: none;
+  width: 2.6rem;
+  padding-right: 0.3rem;
+  color: var(--rr-orange-light);
+  font-size: 0.7rem;
+  text-align: right;
+  user-select: none;
+}
+
+.codeText {
+  flex: none;
+  color: var(--rr-cream);
+}
+
+.codeNote {
+  flex: none;
+  margin-left: auto;
+  padding-left: 1.5rem;
+  color: var(--rr-amber);
+  font-size: 0.74rem;
+}
+
+.codeLineDim .codeNote {
+  color: var(--rr-text-faint);
+}
+
+.skipped {
+  color: var(--rr-text-faint);
+  font-style: italic;
+}
+
+.tk_keyword { color: var(--rr-orange-light); }
+.tk_string { color: #b8bb26; }
+.tk_number { color: #d3869b; }
+.tk_type { color: #e9b96e; }
+.tk_comment { color: var(--rr-text-faint); font-style: italic; }
+
+/* ─── Anatomy ──────────────────────────────── */
+
+.anatomy {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+.anatomyType {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--rr-cream);
+  font-size: 0.95rem;
+}
+
+.anatomyEq,
+.anatomyOr {
+  color: var(--rr-text-faint);
+  font-size: 1.2rem;
+}
+
+.anatomyOr {
+  align-self: center;
+}
+
+@media (max-width: 700px) {
+  .anatomy {
+    grid-template-columns: 1fr;
+  }
+  .anatomyOr {
+    display: none;
+  }
+}
+
+.anatomyCase {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid;
+  border-radius: var(--rr-radius);
+}
+
+.anatomyName {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.anatomyRecord {
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.anatomyMeaning {
+  margin-top: 0.3rem;
+  color: var(--rr-text-muted);
+  font-family: var(--ifm-font-family-base);
+  font-size: 0.8rem;
+}
+
+/* ─── Match output ─────────────────────────── */
+
+.output {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.outputLabel {
+  color: var(--rr-text-faint);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.outputArrow {
+  color: var(--rr-text-faint);
+}
+
+/* ─── Railway ──────────────────────────────── */
+
+.rail {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--rr-font-mono);
+}
+
+.railLabel {
+  fill: var(--rr-text-muted);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.railLabelActive {
+  fill: var(--rr-orange-light);
+  font-weight: 600;
+}
+
+.railSmall {
+  fill: var(--rr-text-faint);
+  font-size: 10px;
+  text-anchor: middle;
+}
+
+.railTrackName {
+  fill: rgba(245, 230, 216, 0.45);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+.railTrackNameErr {
+  fill: rgba(224, 89, 42, 0.7);
+}
+
+.railFeed {
+  fill: none;
+  stroke: var(--rr-line-strong);
+  stroke-width: 1.5;
+}
+
+.railSource {
+  fill: var(--rr-bg-deep);
+  stroke: var(--rr-text-muted);
+  stroke-width: 1.5;
+}
+
+.railOk,
+.railErr {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.railOk { stroke: rgba(245, 230, 216, 0.55); }
+.railErr { stroke: rgba(224, 89, 42, 0.75); }
+
+.railBranch {
+  fill: none;
+  stroke: rgba(224, 89, 42, 0.75);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.railArrow {
+  fill: rgba(224, 89, 42, 0.9);
+}
+
+.railNode {
+  fill: var(--rr-bg-raised);
+  stroke: var(--rr-text-muted);
+  stroke-width: 1.5;
+}
+
+.railPass {
+  fill: var(--rr-bg-deep);
+  stroke: var(--rr-line-strong);
+  stroke-width: 1;
+}
+
+.railTrail {
+  stroke: var(--rr-cream);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.railTrailErr {
+  stroke: var(--rr-orange);
+}
+
+.railToken {
+  transition: transform 0.4s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.railTokenDot {
+  fill: var(--rr-cream);
+  stroke: var(--rr-bg-deep);
+  stroke-width: 3;
+}
+
+.railTokenErr { fill: var(--rr-orange); }
+.railTokenOut { fill: var(--rr-amber); }
+
+.railValue {
+  fill: var(--rr-cream);
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--rr-bg-deep);
+  stroke-width: 4px;
+}
+
+@media (max-width: 600px) {
+  .codeNote {
+    padding-left: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .railToken,
+  .codeLine {
+    transition: none;
+  }
+}
